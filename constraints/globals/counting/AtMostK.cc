@@ -53,6 +53,7 @@ bool AtMostK::filter(Variable *x) {
     return true;
 }
 
+bool AtMostK::isResponsibleForConflict(int posx) { return scope[posx]->containsValue(k); }
 //----------------------------------------------
 // Construction and initialisation
 //----------------------------------------------

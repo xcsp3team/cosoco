@@ -22,7 +22,7 @@ bool ExactlyKVariable::isSatisfiedBy(vec<int> &tuple) {
 
 bool ExactlyKVariable::filter(Cosoco::Variable *dummy) {
     // counting the nb of occurrences of value in the vector
-    int nbGuaranteedOccurrences = 0, nbPossibleOccurrences = 0;
+    nbGuaranteedOccurrences = 0, nbPossibleOccurrences = 0;
     for(Variable *x : list)
         if(x->containsValue(value)) {
             nbPossibleOccurrences++;
@@ -88,6 +88,7 @@ bool ExactlyKVariable::filter(Cosoco::Variable *dummy) {
     return true;
 }
 
+bool ExactlyKVariable::isResponsibleForConflict(int posx) { return Constraint::isResponsibleForConflict(posx); }
 
 //----------------------------------------------
 // Construction and initialisation

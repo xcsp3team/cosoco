@@ -11,7 +11,7 @@ class SumSimpleGE : public SimpleSum, public ObjectiveConstraint {
     bool isSatisfiedBy(vec<int> &tuple) override;
 
     bool filter(Variable *x) override;
-
+    bool isResponsibleForConflict(int posx) override;
     // Functions related to Objective constraint
     void updateBound(long bound) override;            // Update the current bound
     long maxUpperBound() override;                    // Bounds are included
@@ -27,7 +27,7 @@ class SumWeightedGE : public WeightedSum, public ObjectiveConstraint {
    public:
     SumWeightedGE(Problem &p, vec<Variable *> &vars, vec<int> &coefs, long l);
     bool filter(Variable *x) override;
-
+    bool isResponsibleForConflict(int posx) override;
 
     // Checking
     bool isSatisfiedBy(vec<int> &tuple) override;

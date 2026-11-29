@@ -15,7 +15,7 @@ class SumSimpleLE : public SimpleSum, public ObjectiveConstraint {
     bool isSatisfiedBy(vec<int> &tuple) override;
 
     bool filter(Variable *x) override;
-
+    bool isResponsibleForConflict(int posx) override;
     // Functions related to Objective constraint
     void updateBound(long bound) override;            // Update the current bound
     long maxUpperBound() override;                    // Bounds are included

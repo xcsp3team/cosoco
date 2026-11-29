@@ -29,7 +29,7 @@ bool ExactlyK::isCorrectlyDefined() {
 //----------------------------------------------
 
 bool ExactlyK::filter(Variable *dummy) {
-    int nbGuaranteedOccurrences = 0, nbPossibleOccurrences = 0;
+    nbGuaranteedOccurrences = 0, nbPossibleOccurrences = 0;
 
     if(k == 0) {
         for(int posx : unassignedVariablesIdx)
@@ -80,6 +80,12 @@ bool ExactlyK::filter(Variable *dummy) {
         solver->entail(this);
     }
     return true;
+}
+
+bool ExactlyK::isResponsibleForConflict(int posx) {
+    if(nbGuaranteedOccurrences > k)
+        return scope[posx]->containsValue(k);
+    return scope[posx]->containsValue(k) == false;
 }
 
 //----------------------------------------------

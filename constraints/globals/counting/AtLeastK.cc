@@ -62,7 +62,7 @@ bool AtLeastK::filter(Variable *x) {
     return true;
 }
 
-
+bool AtLeastK::isResponsibleForConflict(int posx) { return scope[posx]->containsValue(value) == false; }
 //----------------------------------------------
 // Construction and initialisation
 //----------------------------------------------

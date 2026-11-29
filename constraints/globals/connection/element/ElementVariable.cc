@@ -125,6 +125,11 @@ bool ElementVariable::filterValue() {
 }
 
 
+bool ElementVariable::isResponsibleForConflict(int posx) {
+    // the index, the possible variables (in domain of index), the value
+    return posIndex == posx || index->containsValue(posx + (startAtOne ? 1 : 0)) || posx == scope.size() - 1;
+}
+
 //----------------------------------------------
 // Constructor and initialisation methods
 //----------------------------------------------

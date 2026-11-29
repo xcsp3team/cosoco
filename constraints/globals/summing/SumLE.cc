@@ -41,6 +41,8 @@ bool SumSimpleLE::filter(Variable *dummy) {
         }
     return true;
 }
+
+bool SumSimpleLE::isResponsibleForConflict(int posx) { return scope[posx]->containsIdv(0) == false; }
 //----------------------------------------------
 // Objective constraint
 //----------------------------------------------

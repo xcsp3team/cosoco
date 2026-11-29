@@ -28,6 +28,7 @@ class ElementVariable : public Element {
 
     // Filtering method, return false if a conflict occurs
     bool filter(Variable *x) override;
+    bool isResponsibleForConflict(int posx) override;
 
     // Checking
     bool isSatisfiedBy(vec<int> &tuple) override;

@@ -77,6 +77,7 @@ void Constraint::attachSolver(Solver *s) { solver = s; }
 
 void Constraint::reinitialize() { }   // By default, nothing to do
 
+bool Constraint::isResponsibleForConflict(int posx) { return scope[posx]->lastRemovedLevel() > 0; }
 
 bool Constraint::postpone() const {
     return isPostponable && options::intOptions["postponesize"].value > 0 &&

@@ -12,6 +12,7 @@ namespace Cosoco {
 class ExactlyK : public GlobalConstraint {
     int      k;
     int      value;
+    int      nbGuaranteedOccurrences = 0, nbPossibleOccurrences = 0;
     vec<int> valueToidv;
 
    public:
@@ -19,7 +20,7 @@ class ExactlyK : public GlobalConstraint {
 
     // Filtering method, return false if a conflict occurs
     bool filter(Variable *x) override;
-
+    bool isResponsibleForConflict(int posx) override;
     // Checking
     bool isSatisfiedBy(vec<int> &tuple) override;
 

@@ -49,6 +49,11 @@ bool ElementConstant::filter(Variable *dummy) {
     return true;
 }
 
+bool ElementConstant::isResponsibleForConflict(int posx) {
+    if((indexInList != -1 && posx == scope.size() - 1) || indexInList == posx)   // the index is responsible
+        return true;
+    return index->containsValue(posx + (startAtOne ? 1 : 0));
+}
 
 //----------------------------------------------
 // Constructor and initialisation methods

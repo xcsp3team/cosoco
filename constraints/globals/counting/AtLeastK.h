@@ -15,6 +15,7 @@ class AtLeastK : public GlobalConstraint {
     AtLeastK(Problem &p, vec<Variable *> &vars, int k, int val);
     // Filtering method, return false if a conflict occurs
     bool filter(Variable *x) override;
+    bool isResponsibleForConflict(int posx) override;
 
     // Checking
     bool isSatisfiedBy(vec<int> &tuple) override;

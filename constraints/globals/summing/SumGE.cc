@@ -79,6 +79,16 @@ bool SumSimpleGE::filter(Variable *dummy) {
     return true;
 }
 
+
+bool SumSimpleGE::isResponsibleForConflict(int posx) {
+    return scope[posx]->containsIdv(scope[posx]->domain.maxSize() - 1) == false;
+}
+
+bool SumWeightedGE::isResponsibleForConflict(int posx) {
+    if(coefficients[posx] >= 0)
+        return scope[posx]->containsIdv(scope[posx]->domain.maxSize() - 1) == false;
+    return scope[posx]->containsIdv(0) == false;
+}
 //----------------------------------------------
 // Objective constraint
 //----------------------------------------------

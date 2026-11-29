@@ -74,9 +74,9 @@ class Constraint {
     int  getLevelOfLastRemovedValueInScope();
 
 
-   public:
     virtual void reinitialize();            // The constraint must be reinitialized (after a full backtrak)
     virtual bool filter(Variable *x) = 0;   // Filter the constraint
+    virtual bool isResponsibleForConflict(int posx);
 
     // Assign and unassign variables
     virtual void assignVariable(Variable *x, int posx);

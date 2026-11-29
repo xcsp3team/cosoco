@@ -115,6 +115,8 @@ void HeuristicVarDomWdeg::notifyConflict(Constraint *c, int level) {
     } else {
         for(int i = 0; i < c->unassignedVariablesIdx.size(); i++) {
             int posx = c->unassignedVariablesIdx[i];
+            if(c->isResponsibleForConflict(posx) == false && c->scope[posx]->size() > 0)
+                continue;
             if(mode == ABSCON) {
                 c->wdeg[posx]++;
                 c->scope[posx]->wdeg++;

@@ -74,7 +74,10 @@ void HeuristicVarCACD::notifyConflict(Constraint *c, int level) {
     cscores[c->idc] += increment;   // just +1 in that case (can be useful for other objects, but not directly for wdeg)
 
     for(int i = 0; i < c->unassignedVariablesIdx.size(); i++) {
-        Variable *y = c->scope[c->unassignedVariablesIdx[i]];
+        int posx = c->unassignedVariablesIdx[i];
+        if(c->isResponsibleForConflict(posx) == false && c->scope[posx]->size() > 0)
+            continue;
+        Variable *y = c->scope[posx];
         increment   = 1.0 / (c->unassignedVariablesIdx.size() * (y->size() == 0 ? 0.5 : y->size()));
 
         vscores[y->idx] += increment;

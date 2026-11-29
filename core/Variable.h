@@ -55,8 +55,9 @@ class Variable {
     void assignToVal(int v, int lvl);     // Don't use directly, use solver's one. Returns true if it has to be added to the trail
 
     // Restore State of the variable after backtrack
-    bool isRecorded(int level) { return domain.idvs.lastRemovedLevel() == level; }
+    bool isRecorded(int level) const { return domain.idvs.lastRemovedLevel() == level; }
     void restore(int level) const { domain.restore(level); }
+    int  lastRemovedLevel() const { return domain.lastRemovedLevel(); }
 
     // Minor methods
     void display(bool allDetails = false);   // displayCurrentBranch
