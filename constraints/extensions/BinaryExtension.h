@@ -17,8 +17,8 @@ class BinaryExtension : public Extension {
 
    public:
     // Constructors and initialisation
-    BinaryExtension(Problem &p, bool support, Variable *x, Variable *y);
-    BinaryExtension(Problem &p, bool support, Variable *x, Variable *y, BinaryExtension *hasSameTuples);
+    BinaryExtension(bool support, Variable *x, Variable *y);
+    BinaryExtension(bool support, Variable *x, Variable *y, BinaryExtension *hasSameTuples);
 
     // filtering
     bool filter(Variable *x) override;

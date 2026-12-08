@@ -55,14 +55,14 @@ bool AllDifferentAC::filter(Variable *x) {
 //----------------------------------------------------------
 // Construction and initialisation
 //----------------------------------------------------------
-AllDifferent::AllDifferent(Problem &p, vec<Variable *> &vars) : GlobalConstraint(p, "All Different", vars) { }
+AllDifferent::AllDifferent(vec<Variable *> &vars) : GlobalConstraint("All Different", vars) { }
 
-AllDifferentWeak::AllDifferentWeak(Problem &p, vec<Variable *> &vars) : AllDifferent(p, vars) {
+AllDifferentWeak::AllDifferentWeak(vec<Variable *> &vars) : AllDifferent(vars) {
     type    = "All Different Weak";
     matcher = new MatcherAllDifferent(this);
 }
 
-AllDifferentAC::AllDifferentAC(Problem &p, vec<Variable *> &vars) : AllDifferent(p, vars) {
+AllDifferentAC::AllDifferentAC(vec<Variable *> &vars) : AllDifferent(vars) {
     type          = "All Different AC";
     matcher       = new MatcherAllDifferent(this);
     isPostponable = true;

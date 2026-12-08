@@ -13,7 +13,7 @@ class MaximumConstant : public GlobalConstraint, public ObjectiveConstraint {
     int k;
 
 
-    MaximumConstant(Problem &p, vec<Variable *> &vars, int kk) : GlobalConstraint(p, "Max constant", vars), k(kk) { }
+    MaximumConstant(vec<Variable *> &vars, int kk) : GlobalConstraint("Max constant", vars), k(kk) { }
 
 
     // Function related to optimisation (see ObjectiveConstraint class)

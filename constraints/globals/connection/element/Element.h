@@ -14,8 +14,8 @@ class Element : public GlobalConstraint {
     bool            startAtOne;
 
    public:
-    Element(Problem &p, std::string t, vec<Variable *> &scp, Variable *i, bool one = false)
-        : GlobalConstraint(p, t, scp), index(i), startAtOne(one) { }
+    Element(std::string t, vec<Variable *> &scp, Variable *i, bool one = false)
+        : GlobalConstraint(t, scp), index(i), startAtOne(one) { }
 
 
     inline Variable *getVariableFor(int posx) { return list[posx - (startAtOne ? 1 : 0)]; }

@@ -4,8 +4,8 @@
 
 #include <utility>
 
-#include "XCSP3Tree.h"
 #include "XCSP3Constants.h"
+#include "XCSP3Tree.h"
 #include "mtl/Map.h"
 #include "solver/utils/Options.h"
 #include "utils/Utils.h"
@@ -17,12 +17,9 @@ using namespace XCSP3Core;
 
 
 // Constructors and delayed initialisation
-Constraint::Constraint(Problem &p) : problem(p), solver(nullptr), unassignedVariablesIdx(), timestamp(0), wdeg(0) { }
+Constraint::Constraint() : solver(nullptr), timestamp(0), wdeg(0) { }
 
-Constraint::Constraint(Problem &p, vec<Variable *> &vars)
-    : problem(p), solver(nullptr), unassignedVariablesIdx(), timestamp(0), wdeg(0) {
-    addToScope(vars);
-}
+Constraint::Constraint(vec<Variable *> &vars) : solver(nullptr), timestamp(0), wdeg(0) { addToScope(vars); }
 
 
 bool Constraint::isCorrectlyDefined() { return true; }

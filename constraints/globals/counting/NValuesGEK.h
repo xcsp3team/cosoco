@@ -9,13 +9,15 @@
 #include <constraints/globals/GlobalConstraint.h>
 
 #include <set>
+
+#include "ObjectiveConstraint.h"
 namespace Cosoco {
 class NValuesGEK : public GlobalConstraint, public ObjectiveConstraint {
    public:
     unsigned int  k;
     std::set<int> fixedValues;
     std::set<int> unfixedVariables;
-    NValuesGEK(Problem &p, vec<Variable *> &vars, int k);
+    NValuesGEK(vec<Variable *> &vars, int k);
 
     bool filter(Variable *x) override;
     void initializeSets();

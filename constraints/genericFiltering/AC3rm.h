@@ -1,3 +1,4 @@
+#include "ObjectiveConstraint.h"
 #include "TupleIteratorWithoutOrder.h"
 #include "constraints/Constraint.h"
 #include "mtl/Map.h"

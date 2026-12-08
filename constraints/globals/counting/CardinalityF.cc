@@ -135,8 +135,8 @@ bool CardinalityM::filter(Variable *dummy) {
 // Construction and initialisation
 //----------------------------------------------
 
-CardinalityF::CardinalityF(Problem &p, vec<Variable *> &_vars, vec<int> &v, vec<Variable *> &o)
-    : GlobalConstraint(p, "Cardinality F", Constraint::createScopeVec(&_vars, &o)) {
+CardinalityF::CardinalityF(vec<Variable *> &_vars, vec<int> &v, vec<Variable *> &o)
+    : GlobalConstraint("Cardinality F", Constraint::createScopeVec(&_vars, &o)) {
     isPostponable = true;
     _vars.copyTo(vars);
     o.copyTo(occurs);
@@ -162,8 +162,8 @@ CardinalityF::CardinalityF(Problem &p, vec<Variable *> &_vars, vec<int> &v, vec<
     for(int v1 : values) values2indexes[OFFSET(v1)] = idx++;
 }
 
-CardinalityM::CardinalityM(Problem &p, vec<Variable *> &vars, vec<int> &v, vec<int> &min, vec<int> &max)
-    : GlobalConstraint(p, "Cardinality M", vars), matcher(this, v, min, max) {
+CardinalityM::CardinalityM(vec<Variable *> &vars, vec<int> &v, vec<int> &min, vec<int> &max)
+    : GlobalConstraint("Cardinality M", vars), matcher(this, v, min, max) {
     min.copyTo(minOccs);
     max.copyTo(maxOccs);
     v.copyTo(values);

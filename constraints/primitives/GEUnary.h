@@ -4,6 +4,7 @@
 
 #ifndef COSOCO_GEUNARY_H
 #define COSOCO_GEUNARY_H
+#include "ObjectiveConstraint.h"
 #include "constraints/Constraint.h"
 
 
@@ -13,7 +14,7 @@ class GEUnary : public Constraint, public ObjectiveConstraint {
    public:
     int k;
     // Constructors
-    GEUnary(Problem &p, Variable *x, int k);
+    GEUnary(Variable *x, int k);
 
     // filtering
     bool filter(Variable *x) override;

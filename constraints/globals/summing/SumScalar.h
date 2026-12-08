@@ -15,7 +15,7 @@ class SumScalar : public GlobalConstraint {
    public:
     int half;
 
-    SumScalar(Problem &p, vec<Variable *> &scp) : GlobalConstraint(p, "Sum Scalar", scp), set01vs1(scp.size() / 2) { }
+    SumScalar(vec<Variable *> &scp) : GlobalConstraint("Sum Scalar", scp), set01vs1(scp.size() / 2) { }
 
 
     bool isCorrectlyDefined() override {

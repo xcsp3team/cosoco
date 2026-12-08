@@ -6,10 +6,8 @@ namespace Cosoco {
 
 class GlobalConstraint : public Constraint {
    public:
-    GlobalConstraint(Problem &p, std::string t, vec<Variable *> &vars) : Constraint(p, vars) { type = t; }
-    GlobalConstraint(Problem &p, std::string t, int sz) : Constraint(p) {
-        type = std::move(t);
-    }   // Scope initialisation is postponed
+    GlobalConstraint(std::string t, vec<Variable *> &vars) : Constraint(vars) { type = t; }
+    GlobalConstraint(std::string t, int sz) : Constraint() { type = std::move(t); }   // Scope initialisation is postponed
 };
 }   // namespace Cosoco
 

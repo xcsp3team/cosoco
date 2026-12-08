@@ -17,7 +17,7 @@ class Sum : public GlobalConstraint {
     long maxGap;
 
 
-    Sum(Problem &p, vec<Variable *> &vars, long l) : GlobalConstraint(p, "Sum", vars), limit(l) {
+    Sum(vec<Variable *> &vars, long l) : GlobalConstraint("Sum", vars), limit(l) {
         isPostponable = true;
         min = max = fixed = 0;
     }
@@ -29,7 +29,7 @@ class SimpleSum : public Sum {
     void computeBounds();
 
    public:
-    SimpleSum(Problem &p, vec<Variable *> &vars, long l) : Sum(p, vars, l) {
+    SimpleSum(vec<Variable *> &vars, long l) : Sum(vars, l) {
         maxGap = -1;
         for(Variable *x : vars) {
             int tmp = x->maximum() - x->minimum();
@@ -51,7 +51,7 @@ class WeightedSum : public Sum {
    public:
     vec<long> coefficients;
 
-    WeightedSum(Problem &p, vec<Variable *> &vars, vec<int> &coefs, long l) : Sum(p, vars, l) {
+    WeightedSum(vec<Variable *> &vars, vec<int> &coefs, long l) : Sum(vars, l) {
         for(int c : coefs) coefficients.push(c);
         maxGap = -1;
         for(int posx = 0; posx < scope.size(); posx++) {

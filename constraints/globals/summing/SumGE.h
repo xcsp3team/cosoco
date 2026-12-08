@@ -6,7 +6,7 @@ namespace Cosoco {
 
 class SumSimpleGE : public SimpleSum, public ObjectiveConstraint {
    public:
-    SumSimpleGE(Problem &p, vec<Variable *> &vars, long l) : SimpleSum(p, vars, l) { type = "SumGE"; }
+    SumSimpleGE(vec<Variable *> &vars, long l) : SimpleSum(vars, l) { type = "SumGE"; }
     // Checking
     bool isSatisfiedBy(vec<int> &tuple) override;
 
@@ -25,7 +25,7 @@ class SumWeightedGE : public WeightedSum, public ObjectiveConstraint {
     int leftmostPositiveCoefficientPosition;
 
    public:
-    SumWeightedGE(Problem &p, vec<Variable *> &vars, vec<int> &coefs, long l);
+    SumWeightedGE(vec<Variable *> &vars, vec<int> &coefs, long l);
     bool filter(Variable *x) override;
 
 

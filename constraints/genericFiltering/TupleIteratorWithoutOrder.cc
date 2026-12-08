@@ -13,7 +13,7 @@ bool TupleIteratorWithoutOrder::computeNextTuple() {
             current[i]   = scope[i]->domain[0];
             positions[i] = 0;
         } else {
-            current[i] = scope[i]->domain.nextIdv(current[i]);
+            current[i] = scope[i]->domain.next(current[i]);
             positions[i]++;
             return true;
         }

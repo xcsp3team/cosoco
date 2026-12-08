@@ -40,7 +40,7 @@ long GEUnary::computeScore(vec<int> &solution) { return solution[0]; }
 //----------------------------------------------
 // Construction and initialisation
 //----------------------------------------------
-GEUnary::GEUnary(Problem &p, Variable *xx, int kk) : Constraint(p), k(kk) {
+GEUnary::GEUnary(Variable *xx, int kk) : k(kk) {
     addToScope(xx);
     type = "X >= k";
 }

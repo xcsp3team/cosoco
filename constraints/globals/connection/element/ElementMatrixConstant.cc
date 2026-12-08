@@ -91,10 +91,9 @@ bool ElementMatrixConstant::filter(Variable *x) {
 // Construction and initialisation
 //----------------------------------------------------------
 
-ElementMatrix::ElementMatrix(Problem &p) : GlobalConstraint(p, "", 0) { }
+ElementMatrix::ElementMatrix() : GlobalConstraint("", 0) { }
 
-ElementMatrix::ElementMatrix(Problem &p, vec<vec<Variable *> > &m, Variable *ri, Variable *ci)
-    : GlobalConstraint(p, "ElementMatrix", 0) {
+ElementMatrix::ElementMatrix(vec<vec<Variable *> > &m, Variable *ri, Variable *ci) : GlobalConstraint("ElementMatrix", 0) {
     matrix.growTo(m.size());
     vec<Variable *> vars;
     for(int i = 0; i < m.size(); i++) {
@@ -121,8 +120,8 @@ ElementMatrix::ElementMatrix(Problem &p, vec<vec<Variable *> > &m, Variable *ri,
     addToScope(vars);
 }
 
-ElementMatrixConstant::ElementMatrixConstant(Problem &p, vec<vec<Variable *> > &m, Variable *ri, Variable *ci, int v)
-    : ElementMatrix(p, m, ri, ci) {
+ElementMatrixConstant::ElementMatrixConstant(vec<vec<Variable *> > &m, Variable *ri, Variable *ci, int v)
+    : ElementMatrix(m, ri, ci) {
     type  = "Element Matrix Constant";
     value = v;
 

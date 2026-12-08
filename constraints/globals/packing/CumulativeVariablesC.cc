@@ -41,7 +41,7 @@ bool CumulativeVariablesC::filter(Variable *dummy) {
 // Construction and initialisation
 //----------------------------------------------
 
-CumulativeVariablesC::CumulativeVariablesC(Problem &p, vec<Variable *> &vars, vec<int> &l, vec<int> &h, Variable *_limit)
-    : Cumulative(p, vars, Constraint::createScopeVec(&vars, _limit), l, h, 0) {
+CumulativeVariablesC::CumulativeVariablesC(vec<Variable *> &vars, vec<int> &l, vec<int> &h, Variable *_limit)
+    : Cumulative(vars, Constraint::createScopeVec(&vars, _limit), l, h, 0) {
     limitVariable = _limit;
 }

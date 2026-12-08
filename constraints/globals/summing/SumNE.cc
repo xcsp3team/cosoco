@@ -68,7 +68,7 @@ bool SumNE::filterUniqueNonSingletonVariable(int posx) {
 // Construction and initialisation
 //----------------------------------------------
 
-SumNE::SumNE(Problem &p, vec<Variable *> &vars, vec<int> &coefs, long l)
-    : WeightedSum(p, vars, coefs, l), watchedPosition1(-1), watchedPosition2(-1) {
+SumNE::SumNE(vec<Variable *> &vars, vec<int> &coefs, long l)
+    : WeightedSum(vars, coefs, l), watchedPosition1(-1), watchedPosition2(-1) {
     type = "SumWeightedNE";
 }

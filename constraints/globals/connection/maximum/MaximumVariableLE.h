@@ -5,7 +5,7 @@
 
 namespace Cosoco {
 class MaximumVariableLE : public MaximumVariable {
-    MaximumVariableLE(Problem &p, vec<Variable *> &vars, Variable *v) : MaximumVariable(p, vars, v) { }
+    MaximumVariableLE(vec<Variable *> &vars, Variable *v) : MaximumVariable(vars, v) { }
 
 
     // Filtering method, return false if a conflict occurs

@@ -133,8 +133,8 @@ bool ElementMatrixVariable::filter(Variable *x) {
 // Construction and initialisation
 //----------------------------------------------------------
 
-ElementMatrixVariable::ElementMatrixVariable(Problem &p, vec<vec<Variable *> > &mm, Variable *ri, Variable *ci, Variable *v)
-    : ElementMatrix(p) {
+ElementMatrixVariable::ElementMatrixVariable(vec<vec<Variable *> > &mm, Variable *ri, Variable *ci, Variable *v)
+    : ElementMatrix() {
     type  = "Element Matrix Variable";
     value = v;
 

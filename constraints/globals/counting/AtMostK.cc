@@ -57,4 +57,4 @@ bool AtMostK::filter(Variable *x) {
 // Construction and initialisation
 //----------------------------------------------
 
-AtMostK::AtMostK(Problem &p, vec<Variable *> &vars, int kk, int val) : GlobalConstraint(p, "At most", vars), k(kk), value(val) { }
+AtMostK::AtMostK(vec<Variable *> &vars, int kk, int val) : GlobalConstraint("At most", vars), k(kk), value(val) { }

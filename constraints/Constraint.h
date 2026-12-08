@@ -6,18 +6,14 @@
 #include <unordered_map>
 
 #include "XCSP3Tree.h"
-#include "core/Problem.h"
 #include "core/Variable.h"
 #include "mtl/SparseSet.h"
-#include "mtl/SparseSetOfVariables.h"
 #include "mtl/Vec.h"
 
 
 #define NOTINSCOPE -1
 namespace Cosoco {
 
-
-class Problem;
 
 class Variable;
 
@@ -44,7 +40,6 @@ class Constraint {
    public:
     virtual ~Constraint() = default;
     vec<int>        current;                  // to avoid creation during search
-    Problem        &problem;                  // The linked problem
     Solver         *solver;                   // The linked solver
     std::string     type;                     // The type : ext, int, alldiff.... (useful for displaying)
     int             idc;                      // The id in problem.constraints
@@ -59,8 +54,8 @@ class Constraint {
 
 
     // Constructors and delayed initialisation
-    Constraint(Problem &p, vec<Variable *> &vars);
-    Constraint(Problem &p);              // For global constraints, the scope is managed by themselves
+    Constraint(vec<Variable *> &vars);
+    Constraint();                        // For global constraints, the scope is managed by themselves
     bool         scopeIsOk();            // is the scope is correctly defined?
     virtual bool isCorrectlyDefined();   // is the constraint is correctly defined?
     void         addToScope(vec<Variable *> &vars);
@@ -86,14 +81,14 @@ class Constraint {
     // Check tuple validity
     virtual bool isSatisfiedBy(vec<int> &tuple) = 0;
     void         extractConstraintTupleFromInterpretation(
-                const vec<int> &interpretation,
-                vec<int>       &tuple);   // Given an interpretation, extract the related vector associated to the scope
+        const vec<int> &interpretation,
+        vec<int>       &tuple);   // Given an interpretation, extract the related vector associated to the scope
     bool isSatisfiedByOfIndexes(vec<int> &tupleOfIndex);
 
     // Extract tuples
    public:
     // Display
-    virtual void display(bool allDetails = false);
+    virtual void display(bool allDetails);
     virtual void attachSolver(Solver *s);
     static void  toExtensionConstraint(XCSP3Core::Tree *tree, vec<Variable *> &scope, std::vector<std::vector<int> > &tuples,
                                        bool &isSupport);   // Extract Extensional . Return nullptr if too many tuples

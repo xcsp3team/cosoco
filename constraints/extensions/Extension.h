@@ -20,15 +20,15 @@ class Extension : public Constraint {
     bool         hasStar;
     Matrix<int> *tuples;
 
-    Extension(Problem &p, vec<Variable *> &vars, size_t max_n_tuples, bool support) : Constraint(p, vars), isSupport(support) {
+    Extension(vec<Variable *> &vars, size_t max_n_tuples, bool support) : Constraint(vars), isSupport(support) {
         type    = "Extension";
         tuples  = new Matrix<int>(max_n_tuples, vars.size());
         hasStar = false;
     }
 
 
-    Extension(Problem &p, vec<Variable *> &vars, bool support, Matrix<int> *tuplesFromOtherConstraint)
-        : Constraint(p, vars), isSupport(support), tuples(tuplesFromOtherConstraint) {
+    Extension(vec<Variable *> &vars, bool support, Matrix<int> *tuplesFromOtherConstraint)
+        : Constraint(vars), isSupport(support), tuples(tuplesFromOtherConstraint) {
         type    = "Extension";
         hasStar = false;
     }

@@ -22,7 +22,7 @@ class CardinalityF : public GlobalConstraint {
 
    public:
     // A weak cardinality filtering used when list is too big
-    CardinalityF(Problem &p, vec<Variable *> &vars, vec<int> &v, vec<Variable *> &o);
+    CardinalityF(vec<Variable *> &vars, vec<int> &v, vec<Variable *> &o);
 
 
     // Filtering method, return false if a conflict occurs
@@ -42,7 +42,7 @@ class CardinalityM : public GlobalConstraint {
 
    public:
     // A weak cardinality filtering used when list is too big
-    CardinalityM(Problem &p, vec<Variable *> &vars, vec<int> &v, vec<int> &min, vec<int> &max);
+    CardinalityM(vec<Variable *> &vars, vec<int> &v, vec<int> &min, vec<int> &max);
     void attachSolver(Solver *s) override;
 
     // Filtering method, return false if a conflict occurs

@@ -505,36 +505,36 @@ bool ReifIfk::filter(Variable *dummy) {
 // Construction and initialisation
 //----------------------------------------------
 
-ReifLE::ReifLE(Problem &p, Variable *xx, Variable *yy, Variable *zz) : Ternary(p, xx, yy, zz) {
+ReifLE::ReifLE(Variable *xx, Variable *yy, Variable *zz) : Ternary(xx, yy, zz) {
     assert(xx->domain.maxSize() == 2);
     type = "X = (Y <= Z)";
 }
 
-ReifLT::ReifLT(Problem &p, Variable *xx, Variable *yy, Variable *zz) : Ternary(p, xx, yy, zz) {
+ReifLT::ReifLT(Variable *xx, Variable *yy, Variable *zz) : Ternary(xx, yy, zz) {
     assert(xx->domain.maxSize() == 2);
     type = "X = (Y < Z)";
 }
 
-ReifEQ::ReifEQ(Problem &p, Variable *xx, Variable *yy, Variable *zz) : Ternary(p, xx, yy, zz) {
+ReifEQ::ReifEQ(Variable *xx, Variable *yy, Variable *zz) : Ternary(xx, yy, zz) {
     residue = INT_MAX;
     assert(xx->domain.maxSize() == 2);
     type = "X = (Y = Z)";
 }
 
-ReifNE::ReifNE(Problem &p, Variable *xx, Variable *yy, Variable *zz) : Ternary(p, xx, yy, zz) {
+ReifNE::ReifNE(Variable *xx, Variable *yy, Variable *zz) : Ternary(xx, yy, zz) {
     residue = INT_MAX;
     assert(xx->domain.maxSize() == 2);
     type = "X = (Y != Z)";
 }
 
-XeqYeqK::XeqYeqK(Problem &p, Variable *xx, Variable *yy, int _k) : Binary(p, xx, yy), k(_k) { type = "X = (Y = k)"; }
+XeqYeqK::XeqYeqK(Variable *xx, Variable *yy, int _k) : Binary(xx, yy), k(_k) { type = "X = (Y = k)"; }
 
-XeqYneK::XeqYneK(Problem &p, Variable *xx, Variable *yy, int _k) : Binary(p, xx, yy), k(_k) { type = "X = (Y != k)"; }
+XeqYneK::XeqYneK(Variable *xx, Variable *yy, int _k) : Binary(xx, yy), k(_k) { type = "X = (Y != k)"; }
 
-XeqKleY::XeqKleY(Problem &p, Variable *xx, Variable *yy, int _k) : Binary(p, xx, yy), k(_k) { type = "X = (k <= Y)"; }
-XeqYleK::XeqYleK(Problem &p, Variable *xx, Variable *yy, int _k) : Binary(p, xx, yy), k(_k) { type = "X = (Y <= k)"; }
+XeqKleY::XeqKleY(Variable *xx, Variable *yy, int _k) : Binary(xx, yy), k(_k) { type = "X = (k <= Y)"; }
+XeqYleK::XeqYleK(Variable *xx, Variable *yy, int _k) : Binary(xx, yy), k(_k) { type = "X = (Y <= k)"; }
 
-XeqAndY::XeqAndY(Cosoco::Problem &p, vec<Cosoco::Variable *> &vars) : Constraint(p, vars) {
+XeqAndY::XeqAndY(Cosoco::vec<Cosoco::Variable *> &vars) : Constraint(vars) {
     type = "X = AND(Y_i)";
     x    = vars.last();
     vars.copyTo(list);
@@ -543,18 +543,18 @@ XeqAndY::XeqAndY(Cosoco::Problem &p, vec<Cosoco::Variable *> &vars) : Constraint
     s2 = list[1];
 }
 
-XeqMinSubkYY::XeqMinSubkYY(Problem &p, Variable *xx, Variable *yy, int kk) : Binary(p, xx, yy), k(kk) { type = "X = MIN(k-Y,Y)"; }
+XeqMinSubkYY::XeqMinSubkYY(Variable *xx, Variable *yy, int kk) : Binary(xx, yy), k(kk) { type = "X = MIN(k-Y,Y)"; }
 
 bool XeqMinSubkYY::isCorrectlyDefined() { return k > 0; }
 
-XeqYinSet::XeqYinSet(Problem &p, Variable *xx, Variable *yy, vec<int> &_values) : Binary(p, xx, yy) {
+XeqYinSet::XeqYinSet(Variable *xx, Variable *yy, vec<int> &_values) : Binary(xx, yy) {
     sentinelIn    = -1;
     sentinelNotIn = -1;
     _values.copyTo(values);
     type = "X eq Y in {..}";
 }
 
-ReifIfk::ReifIfk(Problem &p, Variable *x, Variable *y, Variable *z, int kk) : Ternary(p, x, y, z) {
+ReifIfk::ReifIfk(Variable *x, Variable *y, Variable *z, int kk) : Ternary(x, y, z) {
     k    = kk;
     type = "X = If(Y,K,Z)";
 }
