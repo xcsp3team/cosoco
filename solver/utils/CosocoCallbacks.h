@@ -5,12 +5,12 @@
 #include <set>
 #include <utility>
 
-#include "FactoryConstraints.h"
 #include "Options.h"
 #include "XCSP3Constants.h"
 #include "XCSP3Constraint.h"
 #include "XCSP3CoreCallbacks.h"
 #include "constraints/extensions/structures/MDD.h"
+#include "constraints/primitives/BasicNodes.h"
 #include "core/OptimizationProblem.h"
 #include "core/Problem.h"
 #include "core/domain/DomainRange.h"
@@ -20,9 +20,22 @@
 
 using namespace Cosoco;
 using namespace std;
+namespace Cosoco {
+using namespace XCSP3Core;
+}
 namespace XCSP3Core {
 class CosocoCallbacks;
 class BasicNode;
+
+typedef struct Occurs Occurs;
+struct Occurs {
+    int       value;
+    int       min, max;
+    Variable *x;
+    int       type;
+};
+
+enum { OCCURS_INTEGER, OCCURS_INTERVAL, OCCURS_VARIABLE };
 
 class Primitive {
    public:
@@ -321,7 +334,7 @@ class CosocoCallbacks : public XCSP3CoreCallbacks {
     void buildConstraintExtensionAs(string id, vector<XVariable *> list, bool support, bool hasStar) override;
 
     void buildConstraintExtension2(const string &id, vec<Variable *> &scope, const vector<vector<int>> &origTuples, bool support,
-                                   bool hasStar) const;
+                                   bool hasStar);
 
     void buildConstraintExtension(string id, XVariable *variable, vector<int> &tuples, bool support, bool hasStar) override;
 
@@ -581,6 +594,31 @@ class CosocoCallbacks : public XCSP3CoreCallbacks {
 
     void buildConstraintNoOverlap(string id, vector<XVariable *> &origins, vector<XVariable *> &lengths,
                                   bool zeroIgnored) override;
+
+    //--------------------------------------------------------------------------------------
+    // Helper methods (replaces FactoryConstraints for complex cases)
+    //--------------------------------------------------------------------------------------
+    void createAllDiff(vec<Variable *> &vars);
+    void createAllEqual(vec<Variable *> &vars);
+    void createExtension(vec<Variable *> &vars, vec<vec<int>> &tuples, bool isSupport, bool hasStar = false);
+    void createExtensionAs(vec<Variable *> &vars, Constraint *c);
+    void createSum(vec<Variable *> &vars, vec<int> &coeffs, long l, OrderType order);
+    void createSumScalarLE(vec<Variable *> &vars, vec<Variable *> &coeffs, long l);
+    void createSumScalarLEVar(vec<Variable *> &vars, vec<Variable *> &coeffs, Variable *z);
+    void createSumSimple(vec<Variable *> &vars, long l, OrderType order);
+    void createReification(Variable *x, Variable *y, Variable *z, ExpressionType op);
+    void createMult(Variable *x, Variable *y, Variable *z);
+    void createMinimumVariableEQ(vec<Variable *> &vars, Variable *value);
+    void createMaximumVariableEQ(vec<Variable *> &vars, Variable *value);
+    void createAllDiffExcept(vec<Variable *> &vars, vector<int> &except);
+    void createChannel(vec<Variable *> &vars, int index);
+    void createChannelXY(vec<Variable *> &X, vec<Variable *> &Y, int startX, int startY);
+    void createLex(vec<Variable *> &vars1, vec<Variable *> &vars2, OrderType op);
+    void createOrdered(vec<Variable *> &vars, vector<int> &lengths, OrderType op);
+    void createOrderedVars(vec<Variable *> &vars, vec<Variable *> &lengths, OrderType op);
+    void createCardinality(vec<Variable *> &vars, vec<int> &values, vec<Occurs> &occurs);
+    void createDistinctVectors(vec<Variable *> &list1, vec<Variable *> &list2);
+    Constraint *newExtensionConstraint(vec<Variable *> &vars, vec<vec<int>> &tuples, bool isSupport, bool hasStar = false);
 };
 
 

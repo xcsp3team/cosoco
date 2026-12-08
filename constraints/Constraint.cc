@@ -5,14 +5,15 @@
 #include <utility>
 
 #include "XCSP3Tree.h"
+#include "XCSP3Constants.h"
 #include "mtl/Map.h"
-#include "solver/utils/FactoryConstraints.h"
 #include "solver/utils/Options.h"
 #include "utils/Utils.h"
 
 
 using namespace std;
 using namespace Cosoco;
+using namespace XCSP3Core;
 
 
 // Constructors and delayed initialisation
