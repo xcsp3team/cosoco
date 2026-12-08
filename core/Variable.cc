@@ -7,12 +7,11 @@ using namespace Cosoco;
 
 
 // Construction and Initialisation
-Variable::Variable(Problem &p, std::string n, Domain &d, int id, int a)
-    : timestamp(0), problem(p), idx(id), array(a), _name(n), domain(d), wdeg(1), useless(false) { }
+Variable::Variable(std::string n, Domain &d, int id, int a)
+    : timestamp(0), idx(id), array(a), _name(n), domain(d), wdeg(1), useless(false) { }
 
 
-void Variable::delayedConstruction(int id, int nbVars) {
-    domain.delayedConstruction(nbVars);
+void Variable::delayedConstruction(int id, int nbVars) const {
     if(idx != id)
         throw std::runtime_error("Problem construction : variable id is not the good one");
 }

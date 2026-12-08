@@ -54,7 +54,7 @@ Solver::Solver(Problem &p)
     firstPropagations   = false;
     currentNbValues     = problem.nbValues();
     smallest_in_queue   = INT_MAX;
-        
+
     displaySolution = options::intOptions["model"].value;
 
     if(options::boolOptions["profile"].value)
@@ -868,12 +868,12 @@ static int smallestIntegerPresentAdd(Variable *x, Variable *y,
     int vx = x->domain.toVal(idvx), vy = y->domain.toVal(idvy) + k;
     while(vx != vy) {
         if(vx < vy) {
-            idvx = x->domain.nextIdv(idvx);
+            idvx = x->domain.next(idvx);
             if(idvx == -1)
                 return -1;
             vx = x->domain.toVal(idvx);
         } else {
-            idvy = y->domain.nextIdv(idvy);
+            idvy = y->domain.next(idvy);
             if(idvy == -1)
                 return -1;
             vy = y->domain.toVal(idvy) + k;
@@ -901,12 +901,12 @@ static int greatestIntegerPresentAdd(Variable *x, Variable *y,
     int vx = x->domain.toVal(idvx), vy = y->domain.toVal(idvy) + k;
     while(vx != vy) {
         if(vx > vy) {
-            idvx = x->domain.prevIdv(idvx);
+            idvx = x->domain.prev(idvx);
             if(idvx == -1)
                 return -1;
             vx = x->domain.toVal(idvx);
         } else {
-            idvy = y->domain.prevIdv(idvy);
+            idvy = y->domain.prev(idvy);
             if(idvy == -1)
                 return -1;
             vy = y->domain.toVal(idvy) + k;
