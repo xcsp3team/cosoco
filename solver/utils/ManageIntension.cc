@@ -8,6 +8,36 @@
 #include "constraints/primitives/BasicNodes.h"
 #include "mtl/Sort.h"
 #include "xEqOryk.h"
+
+// Constraint headers needed for direct instantiation
+#include "extensions/Extension.h"
+#include "extensions/Unary.h"
+#include "genericFiltering/AC3rm.h"
+#include "intension/Intension.h"
+#include "primitives/DiffXY.h"
+#include "primitives/LE.h"
+#include "primitives/EQ.h"
+#include "primitives/GEUnary.h"
+#include "primitives/LEUnary.h"
+#include "primitives/xEqOryk.h"
+#include "primitives/DistXYeqZ.h"
+#include "Dist2.h"
+#include "Xor.h"
+#include "Among.h"
+#include "MaximumArg.h"
+#include "constraints/globals/connection/minimum/MinimumVariableEQ.h"
+#include "constraints/globals/connection/maximum/MaximumVariableEQ.h"
+#include "globals/summing/Sum.h"
+#include "globals/summing/SumEQ.h"
+#include "globals/summing/SumGE.h"
+#include "globals/summing/SumNE.h"
+#include "SumBoolean.h"
+#include "primitives/Add.h"
+#include "Reification.h"
+#include "Mult.h"
+#include "DoubleDiff.h"
+#include "globals/counting/AtLeastK.h"
+
 using namespace XCSP3Core;
 
 Node *createNode(std::string op) {
@@ -197,7 +227,7 @@ void ManageIntension::intension(std::string id, Tree *tree) {
                 callbacks.buildConstraintFalse("false");
                 return;
             }
-            FactoryConstraints::createConstraintUnary(callbacks.problem, x, values, true);
+            callbacks.problem->addConstraint(new Unary(*callbacks.problem, x, values, true));
             return;
         }
 
@@ -275,7 +305,7 @@ void ManageIntension::intension(std::string id, Tree *tree) {
         std::cout << " arity: " << tree->arity() << "\n";
     }
     // This is the end... nothing else than an intension constraint
-    FactoryConstraints::createConstraintIntension(callbacks.problem, tree, scope);
+    callbacks.problem->addConstraint(new AdapterAC3rm(new Intension(*callbacks.problem, tree, scope)));
 }
 
 /********************************************************************************************************************/
@@ -459,7 +489,7 @@ bool ManageIntension::toExtension(std::string id, XCSP3Core::Tree *tree, vec<Var
 
     callbacks.nbIntension2Extention++;
     if(existInCacheExtension(expr, scope)) {   // expression is in cache
-        FactoryConstraints::createConstraintExtensionAs(callbacks.problem, scope, cachedExtensions[expr]);
+        callbacks.createExtensionAs(scope, cachedExtensions[expr]);
         return true;
     }
 
@@ -502,18 +532,27 @@ static bool createXopYk(Problem *problem, ExpressionType ope, std::string x, std
     order op = expressionTypeToOrderType(ope);
 
     if(k == 0 && (op == XCSP3Core::EQ || op == NE)) {
-        if(op == XCSP3Core::EQ)
-            FactoryConstraints::createConstraintAllEqual(problem, vars);
-        else
-            FactoryConstraints::createConstraintAllDiff(problem, vars);
+        if(op == XCSP3Core::EQ) {
+            for(int i = 0; i < vars.size() - 1; i++) {
+                if(vars[i] == vars[i + 1])
+                    continue;
+                problem->addConstraint(new Cosoco::EQ(*problem, vars[i], vars[i + 1]));
+            }
+        } else {
+            // createAllDiff logic inline for 2 vars
+            problem->addConstraint(new DiffXY(*problem, vars[0], vars[1]));
+        }
         return true;
     }
     if(op == LE || op == LT) {
-        FactoryConstraints::createConstraintLessThan(problem, vars[0], k, vars[1], op == LT);
+        if(op == LT)
+            problem->addConstraint(new Lt(*problem, vars[0], vars[1], k));
+        else
+            problem->addConstraint(new Le(*problem, vars[0], vars[1], k));
         return true;
     }
     if(op == XCSP3Core::EQ) {
-        FactoryConstraints::createConstraintXeqYplusk(problem, vars[0], vars[1], k);
+        problem->addConstraint(new Cosoco::EQ(*problem, vars[0], vars[1], k));
         return true;
     }
     return false;
@@ -530,20 +569,20 @@ class PUnary1 : public Primitive {   // x <op> k
         if(operators[0] == OEQ || operators[0] == ONE) {
             vec<int> values;
             values.push(constants[0]);
-            FactoryConstraints::createConstraintUnary(callbacks.problem, callbacks.problem->mapping[variables[0]], values,
-                                                      operators[0] == OEQ);
+            callbacks.problem->addConstraint(
+                new Unary(*callbacks.problem, callbacks.problem->mapping[variables[0]], values, operators[0] == OEQ));
             return true;
         }
 
 
         if(operators[0] == OLE) {
-            FactoryConstraints::createConstraintUnaryLE(callbacks.problem, callbacks.problem->mapping[variables[0]],
-                                                        constants[0]);
+            callbacks.problem->addConstraint(
+                new LEUnary(*callbacks.problem, callbacks.problem->mapping[variables[0]], constants[0]));
             return true;
         }
         if(operators[0] == OGE) {
-            FactoryConstraints::createConstraintUnaryGE(callbacks.problem, callbacks.problem->mapping[variables[0]],
-                                                        constants[0]);
+            callbacks.problem->addConstraint(
+                new GEUnary(*callbacks.problem, callbacks.problem->mapping[variables[0]], constants[0]));
             return true;
         }
         return false;
@@ -559,21 +598,21 @@ class PUnary2 : public Primitive {   // x <op> k
         if(operators[0] == OEQ || operators[0] == ONE) {
             vec<int> values;
             values.push(constants[0]);
-            FactoryConstraints::createConstraintUnary(callbacks.problem, callbacks.problem->mapping[variables[0]], values,
-                                                      operators[0] == OEQ);
+            callbacks.problem->addConstraint(
+                new Unary(*callbacks.problem, callbacks.problem->mapping[variables[0]], values, operators[0] == OEQ));
             return true;
         }
 
 
         if(operators[0] == OGE) {
-            FactoryConstraints::createConstraintUnaryLE(callbacks.problem, callbacks.problem->mapping[variables[0]],
-                                                        constants[0]);
+            callbacks.problem->addConstraint(
+                new LEUnary(*callbacks.problem, callbacks.problem->mapping[variables[0]], constants[0]));
             return true;
         }
 
         if(operators[0] == OLE) {
-            FactoryConstraints::createConstraintUnaryGE(callbacks.problem, callbacks.problem->mapping[variables[0]],
-                                                        constants[0]);
+            callbacks.problem->addConstraint(
+                new GEUnary(*callbacks.problem, callbacks.problem->mapping[variables[0]], constants[0]));
             return true;
         }
         return false;
@@ -679,13 +718,11 @@ class PBinary6 : public Primitive {   // x=  (y = 3)
 
     bool post() override {
         if(operators[0] == XCSP3Core::OEQ) {
-            FactoryConstraints::createConstraintXeqYeqK(callbacks.problem, callbacks.problem->mapping[variables[1]],
-                                                        callbacks.problem->mapping[variables[0]], constants[0]);
+            callbacks.problem->addConstraint(new XeqYeqK(*callbacks.problem, callbacks.problem->mapping[variables[1]], callbacks.problem->mapping[variables[0]], constants[0]));
             return true;
         }
         if(operators[0] == XCSP3Core::ONE) {
-            FactoryConstraints::createConstraintXeqYneK(callbacks.problem, callbacks.problem->mapping[variables[1]],
-                                                        callbacks.problem->mapping[variables[0]], constants[0]);
+            callbacks.problem->addConstraint(new XeqYneK(*callbacks.problem, callbacks.problem->mapping[variables[1]], callbacks.problem->mapping[variables[0]], constants[0]));
             return true;
         }
         return false;
@@ -710,8 +747,7 @@ class PBinary7 : public Primitive {   // x=  mul(y,y)
         string expr = "eq(mul(a,a),b)";
 
         if(callbacks.manageIntension->existInCacheExtension(expr, scope)) {   // expression is in cache
-            FactoryConstraints::createConstraintExtensionAs(callbacks.problem, scope,
-                                                            callbacks.manageIntension->cachedExtensions[expr]);
+            callbacks.createExtensionAs(scope, callbacks.manageIntension->cachedExtensions[expr]);
 
             callbacks.nbIntension2Extention++;
             return true;
@@ -733,8 +769,7 @@ class PBinary8 : public Primitive {   // x=  (y <= 3)
 
 
     bool post() override {
-        FactoryConstraints::createConstraintXeqKleY(callbacks.problem, callbacks.problem->mapping[variables[1]],
-                                                    callbacks.problem->mapping[variables[0]], constants[0]);
+        callbacks.problem->addConstraint(new XeqKleY(*callbacks.problem, callbacks.problem->mapping[variables[1]], callbacks.problem->mapping[variables[0]], constants[0]));
         return true;
     }
 };
@@ -745,8 +780,7 @@ class PBinary9 : public Primitive {   // x=  (3 <= z)
 
 
     bool post() override {
-        FactoryConstraints::createConstraintXeqYleK(callbacks.problem, callbacks.problem->mapping[variables[1]],
-                                                    callbacks.problem->mapping[variables[0]], constants[0]);
+        callbacks.problem->addConstraint(new XeqYleK(*callbacks.problem, callbacks.problem->mapping[variables[1]], callbacks.problem->mapping[variables[0]], constants[0]));
         return true;
     }
 };
@@ -759,8 +793,7 @@ class PBinary10 : public Primitive {   // x=  (3 <= z)
     bool post() override {
         if(variables.size() != 3 || variables[0] != variables[1])
             return false;
-        FactoryConstraints::createConstraintXeqMinSubY(callbacks.problem, callbacks.problem->mapping[variables[2]],
-                                                       callbacks.problem->mapping[variables[0]], constants[0]);
+        callbacks.problem->addConstraint(new XeqMinSubkYY(*callbacks.problem, callbacks.problem->mapping[variables[2]], callbacks.problem->mapping[variables[0]], constants[0]));
         return true;
     }
 };
@@ -774,13 +807,11 @@ class PBinary11 : public Primitive {   // x=  (3 <= z)
 
     bool post() override {
         if(operators[0] == OEQ) {
-            FactoryConstraints::createConstraintDistXYeqK(callbacks.problem, callbacks.problem->mapping[variables[0]],
-                                                          callbacks.problem->mapping[variables[1]], constants[0]);
+            callbacks.problem->addConstraint(new DistEQ(*callbacks.problem, callbacks.problem->mapping[variables[0]], callbacks.problem->mapping[variables[1]], constants[0]));
             return true;
         }
         if(operators[0] == ONE) {
-            FactoryConstraints::createConstraintDistXYneK(callbacks.problem, callbacks.problem->mapping[variables[0]],
-                                                          callbacks.problem->mapping[variables[1]], constants[0]);
+            callbacks.problem->addConstraint(new DistNE(*callbacks.problem, callbacks.problem->mapping[variables[0]], callbacks.problem->mapping[variables[1]], constants[0]));
             return true;
         }
         return false;
@@ -803,7 +834,7 @@ class PBinary12 : public Primitive {   // x=  z in(1, 3, 4)
         auto *nodeSet = dynamic_cast<NodeSet *>(nodeset->parameters[1]);
         for(unsigned int i = 0; i < nodeSet->parameters.size(); i++) tmp.push(nodeSet->parameters[i]->evaluate(tuple));
         sort(tmp);
-        FactoryConstraints::createConstraintXeqYinSet(callbacks.problem, x, y, tmp);
+        callbacks.problem->addConstraint(new XeqYinSet(*callbacks.problem, x, y, tmp));
         return true;
     }
 };
@@ -841,9 +872,7 @@ class PTernary1 : public Primitive {   // x = y <op> 3
             return false;
 
         if(operators[1] == ODIST) {
-            FactoryConstraints::createConstraintDistXYeqZ(callbacks.problem, callbacks.problem->mapping[variables[0]],
-                                                          callbacks.problem->mapping[variables[1]],
-                                                          callbacks.problem->mapping[variables[2]]);
+            callbacks.problem->addConstraint(new DistXYeqZ(*callbacks.problem, callbacks.problem->mapping[variables[0]], callbacks.problem->mapping[variables[1]], callbacks.problem->mapping[variables[2]]));
             return true;
         }
         if(operators[1] == OMUL) {   // something like x*x=y
@@ -852,27 +881,23 @@ class PTernary1 : public Primitive {   // x = y <op> 3
             return true;
         }
         if(operators[1] == OLE) {
-            FactoryConstraints::createReification(callbacks.problem, callbacks.problem->mapping[variables[2]],
-                                                  callbacks.problem->mapping[variables[0]],
-                                                  callbacks.problem->mapping[variables[1]], operators[1]);
+            callbacks.createReification(callbacks.problem->mapping[variables[2]], callbacks.problem->mapping[variables[0]],
+                                        callbacks.problem->mapping[variables[1]], operators[1]);
             return true;
         }
         if(operators[1] == OLT) {
-            FactoryConstraints::createReification(callbacks.problem, callbacks.problem->mapping[variables[2]],
-                                                  callbacks.problem->mapping[variables[0]],
-                                                  callbacks.problem->mapping[variables[1]], operators[1]);
+            callbacks.createReification(callbacks.problem->mapping[variables[2]], callbacks.problem->mapping[variables[0]],
+                                        callbacks.problem->mapping[variables[1]], operators[1]);
             return true;
         }
         if(operators[1] == OEQ) {
-            FactoryConstraints::createReification(callbacks.problem, callbacks.problem->mapping[variables[2]],
-                                                  callbacks.problem->mapping[variables[0]],
-                                                  callbacks.problem->mapping[variables[1]], operators[1]);
+            callbacks.createReification(callbacks.problem->mapping[variables[2]], callbacks.problem->mapping[variables[0]],
+                                        callbacks.problem->mapping[variables[1]], operators[1]);
             return true;
         }
         if(operators[1] == ONE) {
-            FactoryConstraints::createReification(callbacks.problem, callbacks.problem->mapping[variables[2]],
-                                                  callbacks.problem->mapping[variables[0]],
-                                                  callbacks.problem->mapping[variables[1]], operators[1]);
+            callbacks.createReification(callbacks.problem->mapping[variables[2]], callbacks.problem->mapping[variables[0]],
+                                        callbacks.problem->mapping[variables[1]], operators[1]);
             return true;
         }
         return false;
@@ -924,9 +949,7 @@ class PTernary4 : public Primitive {   // x * y = z
 
 
     bool post() override {
-        FactoryConstraints::createConstraintMulEQ(callbacks.problem, callbacks.problem->mapping[variables[0]],
-                                                  callbacks.problem->mapping[variables[1]],
-                                                  callbacks.problem->mapping[variables[2]]);
+        callbacks.problem->addConstraint(new Mult3EQ(*callbacks.problem, callbacks.problem->mapping[variables[0]], callbacks.problem->mapping[variables[1]], callbacks.problem->mapping[variables[2]]));
         return true;
     }
 };
@@ -937,9 +960,7 @@ class PTernary5 : public Primitive {   // x = if(y,k,z)
 
 
     bool post() override {
-        FactoryConstraints::createConstraintXeqIfk(callbacks.problem, callbacks.problem->mapping[variables[2]],
-                                                   callbacks.problem->mapping[variables[0]],
-                                                   callbacks.problem->mapping[variables[1]], constants[0]);
+        callbacks.problem->addConstraint(new ReifIfk(*callbacks.problem, callbacks.problem->mapping[variables[2]], callbacks.problem->mapping[variables[0]], callbacks.problem->mapping[variables[1]], constants[0]));
         return true;
     }
 };
@@ -971,7 +992,7 @@ class PQuater1 : public Primitive {
                 tuples.last().push(vars[3]->domain.toIdv(val));
             }
         }
-        FactoryConstraints::createConstraintExtension(callbacks.problem, vars, tuples, true, true);
+        callbacks.createExtension(vars, tuples, true, true);
         return true;
     }
 };
@@ -983,7 +1004,7 @@ class PQuater2 : public Primitive {
     bool post() override {
         vec<Variable *> vars;
         for(const auto &v : variables) vars.push(callbacks.problem->mapping[v]);
-        FactoryConstraints::createConstraintDoubleDiff(callbacks.problem, vars[0], vars[1], vars[2], vars[3]);
+        callbacks.problem->addConstraint(new DoubleDiff(*callbacks.problem, vars[0], vars[1], vars[2], vars[3]));
         return true;
     }
 };
@@ -994,7 +1015,7 @@ class PQuater3 : public Primitive {
     bool post() override {
         vec<Variable *> vars;
         for(const auto &v : variables) vars.push(callbacks.problem->mapping[v]);
-        FactoryConstraints::createConstraintDoubleDiff(callbacks.problem, vars[0], vars[1], vars[2], vars[3]);
+        callbacks.problem->addConstraint(new DoubleDiff(*callbacks.problem, vars[0], vars[1], vars[2], vars[3]));
         return true;
     }
 };
@@ -1012,7 +1033,7 @@ class PQuater4 : public Primitive {   // See FoxCorn Mzn.. To be
         coeffs.push(-1);
         coeffs.push(-1);
 
-        FactoryConstraints::createConstraintSum(callbacks.problem, vars, coeffs, 0, LE);
+        callbacks.createSum(vars, coeffs, 0, LE);
         return true;
     }
 };
@@ -1035,7 +1056,7 @@ class PNary1 : public FakePrimitive {
             vec<Cosoco::BasicNode *> nodes;
             vec<Variable *>          vars;
             callbacks.createArrays(canonized->root->parameters, vars, nodes);
-            FactoryConstraints::createConstraintGenOr(callbacks.problem, vars, nodes);
+            callbacks.problem->addConstraint(new GenOr(*callbacks.problem, vars, nodes));
             return true;
         }
 
@@ -1052,9 +1073,9 @@ class PNary1 : public FakePrimitive {
             auto     *nv = dynamic_cast<NodeVariable *>(canonized->root->parameters[1]);
             Variable *r  = callbacks.problem->mapping[nv->var];
             if(canonized->root->parameters[0]->type == OOR)
-                FactoryConstraints::createConstraintXeqGenOr(callbacks.problem, r, vars, nodes);
+                callbacks.problem->addConstraint(new xEqGenOr(*callbacks.problem, r, vars, nodes));
             if(canonized->root->parameters[0]->type == OAND)
-                FactoryConstraints::createConstraintXeqGenAnd(callbacks.problem, r, vars, nodes);
+                callbacks.problem->addConstraint(new xEqGenAnd(*callbacks.problem, r, vars, nodes));
             return true;
         }
         return false;
@@ -1076,9 +1097,9 @@ class PNary2 : public FakePrimitive {   // or(x1,x2,x3..)
                 cl.push(callbacks.problem->mapping[nv->var]);
             }
             if(canonized->root->type == OOR)
-                FactoryConstraints::createConstraintAtLeast(callbacks.problem, cl, 1, 1);
+                callbacks.problem->addConstraint(new AtLeastK(*callbacks.problem, cl, 1, 1));
             if(canonized->root->type == OXOR)
-                FactoryConstraints::createConstraintXor(callbacks.problem, cl);
+                callbacks.problem->addConstraint(new Xor(*callbacks.problem, cl));
             return true;
         }
         return false;
@@ -1104,9 +1125,9 @@ class PNary3 : public FakePrimitive {   // x = min(x1,x2,x3..)
         }
         Variable *value = callbacks.problem->mapping[(dynamic_cast<NodeVariable *>(canonized->root->parameters[1]))->var];
         if(canonized->root->parameters[0]->type == OMIN)
-            FactoryConstraints::createConstraintMinimumVariableEQ(callbacks.problem, vars, value);
+            callbacks.createMinimumVariableEQ(vars, value);
         if(canonized->root->parameters[0]->type == OMAX)
-            FactoryConstraints::createConstraintMaximumVariableEQ(callbacks.problem, vars, value);
+            callbacks.createMaximumVariableEQ(vars, value);
         return true;
     }
 };
@@ -1137,13 +1158,13 @@ class PNary4 : public FakePrimitive {   // eq(add(__av1__,x[0],110),__av0__)
                 sumBoolean = false;
         if(sumBoolean && canonized->root->type == OEQ && canonized->root->parameters[1]->type == ODECIMAL) {
             int k = (dynamic_cast<NodeConstant *>(canonized->root->parameters[1]))->val;
-            FactoryConstraints::createConstraintSumBooleanEQ(callbacks.problem, vars, -sum + k);
+            callbacks.problem->addConstraint(new SumBooleanEQ(*callbacks.problem, vars, -sum + k));
             return true;
         }
 
         if(sumBoolean && canonized->root->type == OLE && canonized->root->parameters[1]->type == ODECIMAL) {
             int k = (dynamic_cast<NodeConstant *>(canonized->root->parameters[1]))->val;
-            FactoryConstraints::createConstraintSumBooleanLE(callbacks.problem, vars, -sum + k);
+            callbacks.problem->addConstraint(new SumBooleanLE(*callbacks.problem, vars, -sum + k));
             return true;
         }
         coefs.growTo(vars.size(), 1);
@@ -1154,8 +1175,7 @@ class PNary4 : public FakePrimitive {   // eq(add(__av1__,x[0],110),__av0__)
         } else {
             k = (dynamic_cast<NodeConstant *>(canonized->root->parameters[1]))->val;
         }
-        FactoryConstraints::createConstraintSum(callbacks.problem, vars, coefs, -sum + k,
-                                                expressionTypeToOrderType(canonized->root->type));
+        callbacks.createSum(vars, coefs, -sum + k, expressionTypeToOrderType(canonized->root->type));
         return true;
     }
 };
@@ -1177,14 +1197,13 @@ class PNary5 : public FakePrimitive {   // eq(and(__av1__,x[0],110),__av0__)
                 return false;
             vars.push(callbacks.problem->mapping[(dynamic_cast<NodeVariable *>(n))->var]);
         }
-        if(canonized->root->parameters[0]->type == OAND)
-            FactoryConstraints::createConstraintXeqAndY(
-                callbacks.problem,
-                callbacks.problem->mapping[(dynamic_cast<NodeVariable *>(canonized->root->parameters[1]))->var], vars);
+        if(canonized->root->parameters[0]->type == OAND) {
+            vars.push(callbacks.problem->mapping[(dynamic_cast<NodeVariable *>(canonized->root->parameters[1]))->var]);
+            callbacks.problem->addConstraint(new XeqAndY(*callbacks.problem, vars));
+        }
         if(canonized->root->parameters[0]->type == OXOR)
-            FactoryConstraints::createConstraintXeqXor(
-                callbacks.problem,
-                callbacks.problem->mapping[(dynamic_cast<NodeVariable *>(canonized->root->parameters[1]))->var], vars);
+            callbacks.problem->addConstraint(new XeqXor(*callbacks.problem, vars,
+                                                         callbacks.problem->mapping[(dynamic_cast<NodeVariable *>(canonized->root->parameters[1]))->var]));
         return true;
     }
 };
