@@ -47,8 +47,8 @@ bool AdapterAC3rm::revise(Variable *x, int posx) {
     for(int idv : reverse(x->domain)) {
         vec<int> *currentResidue = residue(posx, idv);
         assert(currentResidue == nullptr || (*currentResidue)[posx] == idv);
-
-        if(currentResidue == nullptr || constraint->isSatisfiedByOfIndexes(*currentResidue) == false)
+        for(int i = 0; i < scope.size(); i++) current[i] = scope[i]->domain.toVal((*currentResidue)[i]);
+        if(currentResidue == nullptr || constraint->isSatisfiedBy(current) == false)
             if(seekSupport(posx, idv) == false && solver->delIdv(x, idv) == false)
                 return false;
     }
@@ -61,7 +61,8 @@ bool AdapterAC3rm::seekSupport(int posx, int idv) {
 
     while(tupleIterator.hasNextTuple()) {
         vec<int> &tmp = *(tupleIterator.nextTuple());
-        if(constraint->isSatisfiedByOfIndexes(tmp)) {
+        for(int i = 0; i < scope.size(); i++) current[i] = scope[i]->domain.toVal(tmp[i]);
+        if(constraint->isSatisfiedBy(tmp)) {
             storeResidues(tmp);
             return true;
         }
@@ -100,6 +101,7 @@ AdapterAC3rm::AdapterAC3rm(Constraint *c) : Constraint(c->scope), constraint(c),
     for(int i = 0; i < ar; i++) {
         _residues[i].growTo(scope[i]->size());
     }
+    current.growTo(ar);
 }
 
 
@@ -108,7 +110,7 @@ bool AdapterAC3rm::isCorrectlyDefined() { return constraint->isCorrectlyDefined(
 void AdapterAC3rm::delayedConstruction(int id) {
     Constraint::delayedConstruction(id);
     for(int idx = 0; idx < scope.size(); idx++) constraint->scope[idx] = scope[idx];
-    constraint->current.growTo(scope.size());
+    current.growTo(scope.size());
 }
 
 

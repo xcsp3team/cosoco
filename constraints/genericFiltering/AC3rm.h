@@ -16,6 +16,7 @@
 namespace Cosoco {
 class AdapterAC3rm : public Constraint, public ObjectiveConstraint {
     unsigned long long maxSize;
+    vec<int>           current;
 
    public:
     Constraint *constraint;

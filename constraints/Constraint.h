@@ -34,23 +34,20 @@ class VariablePositionInConstraint {
 
 class Constraint {
    protected:
-    int arity;
-
-
    public:
     virtual ~Constraint() = default;
-    vec<int>        current;                  // to avoid creation during search
     Solver         *solver;                   // The linked solver
-    std::string     type;                     // The type : ext, int, alldiff.... (useful for displaying)
     int             idc;                      // The id in problem.constraints
     vec<Variable *> scope;                    // The scope of the constraint
     SparseSet       unassignedVariablesIdx;   // The id of the variables not assigned in the constraint
     unsigned long   timestamp;                // Last time constraint was checked
+    std::string     type;                     // The type : ext, int, alldiff.... (useful for displaying)
     bool            isPostponable = false;    // If the tag is trus the constraint is filtered after the fixed point
     Variable       *postponedBy;              // The variable wanted to make the filtering
-    bool            isDisabled = false;       // The constraint is enabled or not (useful an optimisation solving)
+    vec<double>     wdeg;                     // The wdeg value associated to each var of the constraint
+    int             arity;
+    bool            isDisabled = false;   // The constraint is enabled or not (useful an optimisation solving)
     // Special datas used for some algorithms (some heuristics and so on...)
-    vec<double> wdeg;   // The wdeg value associated to each var of the constraint
 
 
     // Constructors and delayed initialisation
@@ -83,7 +80,6 @@ class Constraint {
     void         extractConstraintTupleFromInterpretation(
         const vec<int> &interpretation,
         vec<int>       &tuple);   // Given an interpretation, extract the related vector associated to the scope
-    bool isSatisfiedByOfIndexes(vec<int> &tupleOfIndex);
 
     // Extract tuples
    public:

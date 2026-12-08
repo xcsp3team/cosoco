@@ -61,7 +61,6 @@ void Constraint::makeDelayedConstruction(int id) {
     unassignedVariablesIdx.setCapacity(arity, true);
     assert(unassignedVariablesIdx.size() == arity);
 
-    current.growTo(scope.size());
     wdeg.growTo(scope.size());
     idc = id;
     for(int i = 0; i < scope.size(); i++) scope[i]->addConstraint(this, i);
@@ -116,16 +115,6 @@ int VariablePositionInConstraint::toScopePosition(int idx) {
     if(it == idxToScopePositionMap.end())
         return NOTINSCOPE;
     return it->second;
-}
-
-
-bool Constraint::isSatisfiedByOfIndexes(vec<int> &tupleOfIndex) {
-    // if(indexesAreValues)
-    //    return isSatisfiedBy(tupleOfIndex);
-    // std::cout << tupleOfIndex.size() << " " << scope[2]->_name << "\n";
-    for(int i = 0; i < scope.size(); i++) current[i] = scope[i]->domain.toVal(tupleOfIndex[i]);
-
-    return isSatisfiedBy(current);
 }
 
 
