@@ -36,11 +36,6 @@ void Problem::delayedConstruction() {
     if(error)
         throw std::logic_error("Some constraints are badly defined");
     isBinary = maximumArity() == 2;
-
-    for(Variable *x : variables) {
-        if(x->constraints.size() == 0)
-            x->useless = true;
-    }
 }
 
 
@@ -68,11 +63,11 @@ Variable *Problem::createVariable(std::string n, Domain &d, int array) {
 
 
 // Check Solution
-bool Problem::checkSolution() {
+bool Problem::checkSolution(vec<int> &uselessVariables) {
     vec<int> tuple;
     // All variables must be assigned
     for(Variable *v : variables)
-        if(v->size() != 1 && v->useless == false) {
+        if(v->size() != 1 && uselessVariables[v->idx] == false) {
             fprintf(stderr, "Solution Error : var %s has domain of size %d\n", v->name(), v->size());
             return false;
         }

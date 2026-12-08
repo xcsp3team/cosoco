@@ -20,22 +20,16 @@ class Variable {
 
     friend class Problem;
 
-    const int         idx;      // The position in problem.variables
-    const int         array;    // the array in which the variable appear (-1 if none)
-    const std::string _name;    // I do not like _ but... useful for name() function
-    Domain           &domain;   // The domain
+    const int idx;      // The position in problem.variables
+    Domain   &domain;   // The domain
 
     vec<std::pair<Constraint *, int>> constraints;   // Set of constraints where it occurs with the position in the scope
 
     // Datas used for some algorithms (some heuristics and so on...)
-    double wdeg;   // The wdeg value
+    double            wdeg;    // The wdeg value
+    const int         array;   // the array in which the variable appear (-1 if none)
+    const std::string _name;   // I do not like _ but... useful for name() function
 
-
-    // Fake data used in some algorithms. Use must be circumscribed to one call of the algorithm
-    // See for example Constraint/scopeIsOk
-    int fake;
-
-    bool useless;   // Variable with degree0: useless for the search
 
     // Construction methods
     void delayedConstruction(int id, int nbVars) const;   // This function is called at the end of the construction of the problem

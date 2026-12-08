@@ -468,9 +468,10 @@ void CosocoCallbacks::buildConstraintRegular(string id, vector<XVariable *> &lis
     toMyVariables(list, vars);
 
     // Some variables can appear multiple times.... We replace by a new variable and an allequal
-    for(Variable *x : vars) x->fake = 0;
+    std::set<int> tmp;
+
     for(int i = 0; i < vars.size(); i++) {
-        if(vars[i]->fake == 1) {
+        if(tmp.find(i) != tmp.end()) {
             string       auxVar = "__av" + std::to_string(auxiliaryIdx++) + "__";
             DomainRange *dr     = nullptr;
             if((dr = dynamic_cast<DomainRange *>(&vars[i]->domain)) != nullptr) {
@@ -488,7 +489,7 @@ void CosocoCallbacks::buildConstraintRegular(string id, vector<XVariable *> &lis
             createAllEqual(tmp);
             vars[i] = problem->variables.last();
         }
-        vars[i]->fake = 1;
+        tmp.insert(i);
     }
 
     Cosoco::MDD *mdd = nullptr;

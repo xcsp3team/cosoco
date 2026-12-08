@@ -2,6 +2,7 @@
 
 #include <assert.h>
 
+#include <set>
 #include <utility>
 
 #include "XCSP3Constants.h"
@@ -26,12 +27,12 @@ bool Constraint::isCorrectlyDefined() { return true; }
 
 
 bool Constraint::scopeIsOk() {
-    for(Variable *x : scope) x->fake = 0;
+    set<int> tmp;
     for(Variable *x : scope) {
-        if(x->fake == 1)
+        if(tmp.find(x->idx) != tmp.end())
             throw std::logic_error("Constraint " + std::to_string(idc) + " " + type + " : scope contains variable " + x->name() +
                                    " many times");
-        x->fake = 1;
+        tmp.insert(x->idx);
     }
     return true;
 }

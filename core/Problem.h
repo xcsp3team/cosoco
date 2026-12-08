@@ -58,7 +58,7 @@ class Problem {
 
     // Minor methods
     void display(bool allDetails = false);
-    bool checkSolution();
+    bool checkSolution(vec<int> &uselessVariables);
 };
 }   // namespace Cosoco
 

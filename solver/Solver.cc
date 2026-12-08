@@ -35,13 +35,13 @@ using namespace std;
 
 Solver::Solver(Problem &p)
     : AbstractSolver(p),
-      problem(p),
-      unassignedVariables(p.nbVariables(), p.variables, true),
-      decisionVariables(p.nbVariables(), p.variables, true),
-      entailedConstraints(p.nbConstraints(), false),
       queue(p.nbVariables(), p.variables),
       queue4Nogoods(p.nbVariables(), false),
-      postponeFiltering(p.nbConstraints(), false) {
+      postponeFiltering(p.nbConstraints(), false),
+      entailedConstraints(p.nbConstraints(), false),
+      unassignedVariables(p.nbVariables(), p.variables, true),
+      decisionVariables(p.nbVariables(), p.variables, true),
+      problem(p) {
     heuristicVar = nullptr;
     heuristicVal = nullptr;
     statistics.growTo(NBSTATS, 0);
@@ -55,6 +55,11 @@ Solver::Solver(Problem &p)
     currentNbValues     = problem.nbValues();
     smallest_in_queue   = INT_MAX;
 
+    uselessVariables.growTo(p.nbVariables(), 0);
+    for(Variable *x : p.variables) {
+        if(x->constraints.size() == 0)
+            uselessVariables[x->idx] = 1;
+    }
     displaySolution = options::intOptions["model"].value;
 
     if(options::boolOptions["profile"].value)
@@ -221,7 +226,7 @@ RESULT Solver::firstCall() {
 
     // Remove useless variables:
     for(Variable *x : problem.variables)
-        if(x->useless) {
+        if(uselessVariables[x->idx]) {
             unassignedVariables.del(x);
             decisionVariables.del(x);
         }
@@ -362,10 +367,10 @@ bool Solver::manageSolution(int &backtrackLevel) {
 #endif
 
     if(checkSolution)
-        problem.checkSolution();
+        problem.checkSolution(uselessVariables);
     lastSolution.clear();   // Store the last solution
 
-    for(Variable *x : problem.variables) lastSolution.push(x->useless ? 0 : x->value());
+    for(Variable *x : problem.variables) lastSolution.push(uselessVariables[x->idx] ? 0 : x->value());
 
     // When a single solution is asked, the display is left to Main, which emits it after the
     // 's' line as XCSP3 expects. Enumerating needs it here, as solutions are not kept.
@@ -1058,7 +1063,7 @@ void Solver::displayCurrentSolution(int verbosity) {
         printf("v ");
         for(Variable *x : problem.variables)
             if(x->_name.rfind("__av", 0) != 0 /* && x->array == -1 */) {
-                if(x->useless)
+                if(uselessVariables[x->idx])
                     printf("* ");
                 else
                     printf("%d ", lastSolution[x->idx]);
@@ -1088,7 +1093,7 @@ void Solver::displayCurrentSolution(int verbosity) {
 */
     for(Variable *x : problem.variables)
         if(x->_name.rfind("__av", 0) != 0 /* && x->array == -1 */) {
-            if(x->useless)
+            if(uselessVariables[x->idx])
                 printf("* ");
             else
                 printf("%d ", lastSolution[x->idx]);

@@ -21,7 +21,7 @@ class Domain : public LinkedSet {
     using reverse_iterator = LinkedSetIterator;
 
     // ---------- Constructors and initialisation
-    Domain(int sz) : LinkedSet(sz, true) { }
+    explicit Domain(int sz) : LinkedSet(sz, true) { }
     void reinitialize() { fill(); }
 
     // ---------- Virtual Method conversion id to value
