@@ -854,22 +854,23 @@ void CosocoCallbacks::buildConstraintSum(string id, vector<Tree *> &trees, vecto
 
 
 void CosocoCallbacks::buildConstraintAtMost(string id, vector<XVariable *> &list, int value, int k) {
-    problem->addConstraint(new AtMostK(*problem, toMyVariables(list), value, k));
+    problem->addConstraint(new AtMostK(*problem, toMyVariables(list), k, value));
 }
 
 
 void CosocoCallbacks::buildConstraintAtLeast(string id, vector<XVariable *> &list, int value, int k) {
-    problem->addConstraint(new AtLeastK(*problem, toMyVariables(list), value, k));
+    problem->addConstraint(new AtLeastK(*problem, toMyVariables(list), k, value));
 }
 
 
 void CosocoCallbacks::buildConstraintExactlyK(string id, vector<XVariable *> &list, int value, int k) {
-    problem->addConstraint(new ExactlyK(*problem, toMyVariables(list), value, k));
+    problem->addConstraint(new ExactlyK(*problem, toMyVariables(list), k, value));
 }
 
 
 void CosocoCallbacks::buildConstraintExactlyVariable(string id, vector<XVariable *> &list, int value, XVariable *x) {
     problem->addConstraint(new ExactlyKVariable(*problem, toMyVariables(list), problem->mapping[x->id], value));
+    // Note: ExactlyKVariable(Problem&, vars, Variable* k, int val) — k is the variable, val is the value
 }
 
 
