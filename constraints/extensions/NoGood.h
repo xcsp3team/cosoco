@@ -14,7 +14,7 @@ class NoGood : public Constraint {
     vec<int> tuple;
 
     // Constructors
-    NoGood(Problem &p, vec<Variable *> &vars, vec<int> &tuple);
+    NoGood(vec<Variable *> &vars, vec<int> &tuple);
     // NoGood(Problem &p, vec<Variable *> &vars, vec);
 
     // filtering

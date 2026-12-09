@@ -12,7 +12,7 @@ class CumulativeVariablesHWC : public Cumulative {
     Variable       *limitVariable;
 
    public:
-    CumulativeVariablesHWC(Problem &p, vec<Variable *> &vars, vec<Variable *> &, vec<Variable *> &, Variable *limit);
+    CumulativeVariablesHWC(vec<Variable *> &vars, vec<Variable *> &, vec<Variable *> &, Variable *limit);
     // Filtering method, return false if a conflict occurs
     bool filter(Variable *x) override;
     int  maxWidth(int posx) override;

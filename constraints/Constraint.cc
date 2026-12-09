@@ -2,10 +2,11 @@
 
 #include <assert.h>
 
+#include <set>
 #include <utility>
 
-#include "XCSP3Tree.h"
 #include "XCSP3Constants.h"
+#include "XCSP3Tree.h"
 #include "mtl/Map.h"
 #include "solver/utils/Options.h"
 #include "utils/Utils.h"
@@ -17,24 +18,21 @@ using namespace XCSP3Core;
 
 
 // Constructors and delayed initialisation
-Constraint::Constraint(Problem &p) : problem(p), solver(nullptr), unassignedVariablesIdx(), timestamp(0), wdeg(0) { }
+Constraint::Constraint() : solver(nullptr), timestamp(0), wdeg(0) { }
 
-Constraint::Constraint(Problem &p, vec<Variable *> &vars)
-    : problem(p), solver(nullptr), unassignedVariablesIdx(), timestamp(0), wdeg(0) {
-    addToScope(vars);
-}
+Constraint::Constraint(vec<Variable *> &vars) : solver(nullptr), timestamp(0), wdeg(0) { addToScope(vars); }
 
 
 bool Constraint::isCorrectlyDefined() { return true; }
 
 
 bool Constraint::scopeIsOk() {
-    for(Variable *x : scope) x->fake = 0;
+    set<int> tmp;
     for(Variable *x : scope) {
-        if(x->fake == 1)
+        if(tmp.find(x->idx) != tmp.end())
             throw std::logic_error("Constraint " + std::to_string(idc) + " " + type + " : scope contains variable " + x->name() +
                                    " many times");
-        x->fake = 1;
+        tmp.insert(x->idx);
     }
     return true;
 }
@@ -57,13 +55,8 @@ void Constraint::delayedConstruction(int id) {
 
 void Constraint::makeDelayedConstruction(int id) {
     assert(scope.size() > 0);   // scopeInitialisation have to be done
-    arity = scope.size();
+    unassignedVariablesIdx.setCapacity(scope.size(), true);
 
-
-    unassignedVariablesIdx.setCapacity(arity, true);
-    assert(unassignedVariablesIdx.size() == arity);
-
-    current.growTo(scope.size());
     wdeg.growTo(scope.size());
     idc = id;
     for(int i = 0; i < scope.size(); i++) scope[i]->addConstraint(this, i);
@@ -118,16 +111,6 @@ int VariablePositionInConstraint::toScopePosition(int idx) {
     if(it == idxToScopePositionMap.end())
         return NOTINSCOPE;
     return it->second;
-}
-
-
-bool Constraint::isSatisfiedByOfIndexes(vec<int> &tupleOfIndex) {
-    // if(indexesAreValues)
-    //    return isSatisfiedBy(tupleOfIndex);
-    // std::cout << tupleOfIndex.size() << " " << scope[2]->_name << "\n";
-    for(int i = 0; i < scope.size(); i++) current[i] = scope[i]->domain.toVal(tupleOfIndex[i]);
-
-    return isSatisfiedBy(current);
 }
 
 

@@ -65,4 +65,4 @@ bool NotAllEqual::filter(Variable *dummy) {
 // Constructor and initialisation methods
 //----------------------------------------------
 
-NotAllEqual::NotAllEqual(Problem &p, vec<Variable *> &vars) : GlobalConstraint(p, "Not All Equal", vars) { }
+NotAllEqual::NotAllEqual(vec<Variable *> &vars) : GlobalConstraint("Not All Equal", vars) { }

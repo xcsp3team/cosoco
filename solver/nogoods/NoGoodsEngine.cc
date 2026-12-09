@@ -48,7 +48,7 @@ void NoGoodsEngine::generateNogoodFromSolution() {
     for(Variable *x : solver.problem.variables) {
         if(x->idx >= solver.problem.nbOriginalVars)
             break;
-        if(x->useless == false)
+        if(solver.uselessVariables[x->idx] == false)
             nogood.push(getNegativeDecisionFor(x, x->domain.toIdv(x->value())));
     }
 

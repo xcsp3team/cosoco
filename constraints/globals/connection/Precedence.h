@@ -31,7 +31,7 @@ class Precedence : public GlobalConstraint, ObserverDeleteDecision {
     vec<int> values;
 
    public:
-    Precedence(Problem &p, vec<Variable *> &vars, vec<int> &vs, bool covered);
+    Precedence(vec<Variable *> &vars, vec<int> &vs, bool covered);
 
     // Filtering method, return false if a conflict occurs
     bool filter(Variable *x) override;

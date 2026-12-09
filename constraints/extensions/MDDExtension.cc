@@ -121,11 +121,11 @@ bool MDDExtension::manageSuccessfulExploration(Variable *x, int idv, int level) 
 // Constructors and initialisation
 //----------------------------------------------
 
-MDDExtension::MDDExtension(Problem &p, vec<Variable *> &vars, vec<XCSP3Core::XTransition *> &transitions)
-    : MDDExtension(p, vars, new MDD(transitions, vars)) { }
+MDDExtension::MDDExtension(vec<Variable *> &vars, vec<XCSP3Core::XTransition *> &transitions)
+    : MDDExtension(vars, new MDD(transitions, vars)) { }
 
 
-MDDExtension::MDDExtension(Problem &p, vec<Variable *> &vars, MDD *m) : Extension(p, vars, 0, true), mdd(m), gac(Matrix<bool>()) {
+MDDExtension::MDDExtension(vec<Variable *> &vars, MDD *m) : Extension(vars, 0, true), mdd(m), gac(Matrix<bool>()) {
     type          = "MDD";
     trueTimestamp = falseTimestamp = 1;
     nbValuesWithoutSupports.growTo(vars.size());

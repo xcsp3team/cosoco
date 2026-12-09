@@ -86,8 +86,7 @@ bool ExactlyK::filter(Variable *dummy) {
 // Construction and initialisation
 //----------------------------------------------
 
-ExactlyK::ExactlyK(Problem &p, vec<Variable *> &vars, int kk, int val)
-    : GlobalConstraint(p, "Exactly K", vars), k(kk), value(val) {
+ExactlyK::ExactlyK(vec<Variable *> &vars, int kk, int val) : GlobalConstraint("Exactly K", vars), k(kk), value(val) {
     valueToidv.growTo(scope.size(), -1);
     for(int i = 0; i < scope.size(); i++) {
         if(scope[i]->containsValue(value))

@@ -36,11 +36,6 @@ void Problem::delayedConstruction() {
     if(error)
         throw std::logic_error("Some constraints are badly defined");
     isBinary = maximumArity() == 2;
-
-    for(Variable *x : variables) {
-        if(x->constraints.size() == 0)
-            x->useless = true;
-    }
 }
 
 
@@ -60,7 +55,7 @@ void Problem::addConstraint(Constraint *c) {
 Variable *Problem::createVariable(std::string n, Domain &d, int array) {
     if(isConstructionDone)
         throw std::logic_error("Construction of the problem is already done! You can not add variables");
-    auto *v = new Variable(*this, n, d, nbVariables(), array);
+    auto *v = new Variable(n, d, nbVariables(), array);
     variables.push(v);
     mapping[v->name()] = v;
     return v;
@@ -68,11 +63,11 @@ Variable *Problem::createVariable(std::string n, Domain &d, int array) {
 
 
 // Check Solution
-bool Problem::checkSolution() {
+bool Problem::checkSolution(vec<int> &uselessVariables) {
     vec<int> tuple;
     // All variables must be assigned
     for(Variable *v : variables)
-        if(v->size() != 1 && v->useless == false) {
+        if(v->size() != 1 && uselessVariables[v->idx] == false) {
             fprintf(stderr, "Solution Error : var %s has domain of size %d\n", v->name(), v->size());
             return false;
         }
@@ -84,7 +79,7 @@ bool Problem::checkSolution() {
         if(c->isSatisfiedBy(tuple) == false) {
             for(Variable *x : c->scope)
                 std::cout << x->name() << " " << x->value() << " " << x->domain.toVal(x->domain[0]) << endl;
-            c->display();
+            c->display(true);
             fprintf(stderr, "Solution Error : (core %d) constraint number %d (name %s) is not valid\n", solver->core, c->idc,
                     c->type.c_str());
             exit(1);

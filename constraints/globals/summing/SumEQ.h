@@ -6,7 +6,7 @@ namespace Cosoco {
 
 class SumWeightedEQ : public WeightedSum {
    public:
-    SumWeightedEQ(Problem &p, vec<Variable *> &vars, vec<int> &coefs, long l);
+    SumWeightedEQ(vec<Variable *> &vars, vec<int> &coefs, long l);
     bool filter(Variable *x) override;
     // Checking
     bool isSatisfiedBy(vec<int> &tuple) override;
@@ -15,7 +15,7 @@ class SumWeightedEQ : public WeightedSum {
 
 class SumSimpleEQ : public SimpleSum {
    public:
-    SumSimpleEQ(Problem &p, vec<Variable *> &vars, long l);
+    SumSimpleEQ(vec<Variable *> &vars, long l);
     bool filter(Variable *x) override;
     // Checking
     bool isSatisfiedBy(vec<int> &tuple) override;

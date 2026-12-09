@@ -14,7 +14,7 @@ class SumNE : public WeightedSum {
     bool filterUniqueNonSingletonVariable(int posx);
 
    public:
-    SumNE(Problem &p, vec<Variable *> &vars, vec<int> &coefs, long l);
+    SumNE(vec<Variable *> &vars, vec<int> &coefs, long l);
 
     bool filter(Variable *x) override;
 

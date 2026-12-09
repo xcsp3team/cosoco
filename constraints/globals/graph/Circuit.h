@@ -10,7 +10,7 @@ class Circuit : public AllDifferentAC {
     vec<bool> pred;
 
    public:
-    Circuit(Problem &p, vec<Variable *> &vars);
+    Circuit(vec<Variable *> &vars);
 
     bool isCorrectlyDefined() override;
     bool filter(Variable *dummy) override;

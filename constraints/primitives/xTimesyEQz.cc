@@ -163,4 +163,4 @@ bool xTimesyEQz::instantiated(Variable *w, Variable *t) {
 // Construction and initialisation
 //----------------------------------------------
 
-xTimesyEQz::xTimesyEQz(Problem &p, Variable *xx, Variable *yy, Variable *zz) : Ternary(p, xx, yy, zz) { type = "(X * Y = Z)"; }
+xTimesyEQz::xTimesyEQz(Variable *xx, Variable *yy, Variable *zz) : Ternary(xx, yy, zz) { type = "(X * Y = Z)"; }

@@ -10,7 +10,7 @@
 namespace Cosoco {
 class SumSimpleLE : public SimpleSum, public ObjectiveConstraint {
    public:
-    SumSimpleLE(Problem &p, vec<Variable *> &vars, long l) : SimpleSum(p, vars, l) { type = "SumLE"; }
+    SumSimpleLE(vec<Variable *> &vars, long l) : SimpleSum(vars, l) { type = "SumLE"; }
     // Checking
     bool isSatisfiedBy(vec<int> &tuple) override;
 

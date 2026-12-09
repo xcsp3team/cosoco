@@ -55,8 +55,8 @@ bool ElementConstant::filter(Variable *dummy) {
 //----------------------------------------------
 
 
-ElementConstant::ElementConstant(Problem &p, vec<Variable *> &vars, Variable *i, int kk, bool one)
-    : Element(p, "Element Constant", Constraint::createScopeVec(&vars, i), i, one), result(kk) {
+ElementConstant::ElementConstant(vec<Variable *> &vars, Variable *i, int kk, bool one)
+    : Element("Element Constant", Constraint::createScopeVec(&vars, i), i, one), result(kk) {
     vars.copyTo(list);
     indexInList = vars.firstOccurrenceOf(i);
 }

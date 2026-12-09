@@ -20,4 +20,4 @@ bool Le::filter(Variable *dummy) { return solver->enforceLE(x, y, k); }
 // Construction and initialisation
 //----------------------------------------------
 
-Le::Le(Problem &p, Variable *xx, Variable *yy, int kk) : Binary(p, xx, yy), k(kk) { type = "X + k  <= y"; }
+Le::Le(Variable *xx, Variable *yy, int kk) : Binary(xx, yy), k(kk) { type = "X + k  <= y"; }

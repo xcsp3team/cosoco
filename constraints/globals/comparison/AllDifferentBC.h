@@ -35,7 +35,7 @@ struct MinOrder {
 //----------------------------------------------------------
 class AllDifferentBC : public AllDifferent {
    public:
-    AllDifferentBC(Problem &p, vec<Variable *> &vars);
+    AllDifferentBC(vec<Variable *> &vars);
 
     // Filtering method, return false if a conflict occurs
     bool filter(Variable *x) override;

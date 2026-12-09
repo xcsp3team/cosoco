@@ -226,34 +226,28 @@ bool SumBooleanGenEQ::filter(Variable* dummy) {
 // Construction and initialisation
 //----------------------------------------------
 
-SumBoolean::SumBoolean(Problem& p, vec<Variable*>& vars, long l) : GlobalConstraint(p, "Sum", vars), limit(l) {
-    isPostponable = true;
-}
+SumBoolean::SumBoolean(vec<Variable*>& vars, long l) : GlobalConstraint("Sum", vars), limit(l) { isPostponable = true; }
 
-SumBooleanEQ::SumBooleanEQ(Problem& p, vec<Variable*>& vars, long l) : SumBoolean(p, vars, l) { type = "Sum Boolean EQ"; }
+SumBooleanEQ::SumBooleanEQ(vec<Variable*>& vars, long l) : SumBoolean(vars, l) { type = "Sum Boolean EQ"; }
 
-SumBooleanLE::SumBooleanLE(Problem& p, vec<Variable*>& vars, long l) : SumBoolean(p, vars, l) { type = "Sum Boolean LE"; }
+SumBooleanLE::SumBooleanLE(vec<Variable*>& vars, long l) : SumBoolean(vars, l) { type = "Sum Boolean LE"; }
 
-SumBooleanGE::SumBooleanGE(Problem& p, vec<Variable*>& vars, long l) : SumBoolean(p, vars, l) { type = "Sum Boolean GE"; }
+SumBooleanGE::SumBooleanGE(vec<Variable*>& vars, long l) : SumBoolean(vars, l) { type = "Sum Boolean GE"; }
 
-SumBooleanGen::SumBooleanGen(Problem& p, vec<BasicNode*>& _nodes, vec<Variable*>& vars, long l)
-    : GlobalConstraint(p, "Sum", vars), limit(l) {
+SumBooleanGen::SumBooleanGen(vec<BasicNode*>& _nodes, vec<Variable*>& vars, long l) : GlobalConstraint("Sum", vars), limit(l) {
     isPostponable = true;
     _nodes.copyTo(nodes);
 }
 
-SumBooleanGenLE::SumBooleanGenLE(Problem& p, vec<BasicNode*>& _nodes, vec<Variable*>& vars, long l)
-    : SumBooleanGen(p, _nodes, vars, l) {
+SumBooleanGenLE::SumBooleanGenLE(vec<BasicNode*>& _nodes, vec<Variable*>& vars, long l) : SumBooleanGen(_nodes, vars, l) {
     type = "Sum Boolean Gen LE";
 }
 
-SumBooleanGenGE::SumBooleanGenGE(Problem& p, vec<BasicNode*>& _nodes, vec<Variable*>& vars, long l)
-    : SumBooleanGen(p, _nodes, vars, l) {
+SumBooleanGenGE::SumBooleanGenGE(vec<BasicNode*>& _nodes, vec<Variable*>& vars, long l) : SumBooleanGen(_nodes, vars, l) {
     type = "Sum Boolean Gen GE";
 }
 
-SumBooleanGenEQ::SumBooleanGenEQ(Problem& p, vec<BasicNode*>& _nodes, vec<Variable*>& vars, long l)
-    : SumBooleanGen(p, _nodes, vars, l) {
+SumBooleanGenEQ::SumBooleanGenEQ(vec<BasicNode*>& _nodes, vec<Variable*>& vars, long l) : SumBooleanGen(_nodes, vars, l) {
     type = "Sum Boolean Gen EQ";
 }
 

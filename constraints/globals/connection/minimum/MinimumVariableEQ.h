@@ -13,7 +13,7 @@ class MinimumVariableEQ : public GlobalConstraint {
     Variable       *value;
     vec<Variable *> list;
 
-    MinimumVariableEQ(Problem &p, vec<Variable *> &vars, Variable *x);
+    MinimumVariableEQ(vec<Variable *> &vars, Variable *x);
 
 
     bool filter(Variable *dummy) override;

@@ -14,7 +14,7 @@ class BinPackingLoad : public BinPacking {
     vec<Variable *> loads;
 
    public:
-    BinPackingLoad(Problem &p, vec<Variable *> &vars, vec<int> &_sizes, vec<Variable *> &_loads);
+    BinPackingLoad(vec<Variable *> &vars, vec<int> &_sizes, vec<Variable *> &_loads);
 
     // Filtering method, return false if a conflict occurs
     bool filter(Variable *x) override;

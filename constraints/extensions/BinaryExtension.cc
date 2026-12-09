@@ -169,8 +169,8 @@ bool BinaryExtension::filter(Variable *x) {
 // Construction and initialisation
 //----------------------------------------------------------
 
-BinaryExtension::BinaryExtension(Problem &p, bool support, Variable *xx, Variable *yy)
-    : Extension(p, createScopeVec(xx, yy), 0, support),
+BinaryExtension::BinaryExtension(bool support, Variable *xx, Variable *yy)
+    : Extension(createScopeVec(xx, yy), 0, support),
       x(xx),
       y(yy),
       existingX(new vec<int>()),
@@ -184,8 +184,8 @@ BinaryExtension::BinaryExtension(Problem &p, bool support, Variable *xx, Variabl
 }
 
 
-BinaryExtension::BinaryExtension(Problem &p, bool support, Variable *xx, Variable *yy, BinaryExtension *hasSameTuples)
-    : Extension(p, createScopeVec(xx, yy), 0, support),
+BinaryExtension::BinaryExtension(bool support, Variable *xx, Variable *yy, BinaryExtension *hasSameTuples)
+    : Extension(createScopeVec(xx, yy), 0, support),
       x(xx),
       y(yy),
       existingX(hasSameTuples->existingX),

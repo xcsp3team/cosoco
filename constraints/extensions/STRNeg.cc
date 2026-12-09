@@ -135,13 +135,11 @@ bool STRNeg::isValidTuple(int *tuple) {
 //----------------------------------------------
 
 
-STRNeg::STRNeg(Problem &p, vec<Variable *> &vars, size_t max_n_tuples) : Extension(p, vars, max_n_tuples, false) {
-    type = "Extension - Neg";
-}
+STRNeg::STRNeg(vec<Variable *> &vars, size_t max_n_tuples) : Extension(vars, max_n_tuples, false) { type = "Extension - Neg"; }
 
 
-STRNeg::STRNeg(Problem &p, vec<Variable *> &vars, Matrix<int> *tuplesFromOtherConstraint)
-    : Extension(p, vars, false, tuplesFromOtherConstraint) {
+STRNeg::STRNeg(vec<Variable *> &vars, Matrix<int> *tuplesFromOtherConstraint)
+    : Extension(vars, false, tuplesFromOtherConstraint) {
     type = "Extension - Neg";
 }
 

@@ -9,12 +9,14 @@
 #include <constraints/globals/GlobalConstraint.h>
 
 #include <set>
+
+#include "ObjectiveConstraint.h"
 namespace Cosoco {
 class NValuesLEK : public GlobalConstraint, public ObjectiveConstraint {
    public:
     int           k;
     std::set<int> myset;
-    NValuesLEK(Problem &p, vec<Variable *> &vars, int k);
+    NValuesLEK(vec<Variable *> &vars, int k);
 
     bool filter(Variable *x) override;
 

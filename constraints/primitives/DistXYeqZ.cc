@@ -134,7 +134,7 @@ bool DistXYeqZ::filter(Variable *dummy) {
 // Construction and initialisation
 //----------------------------------------------
 
-DistXYeqZ::DistXYeqZ(Problem &p, Variable *xx, Variable *yy, Variable *zz) : Ternary(p, xx, yy, zz) {
+DistXYeqZ::DistXYeqZ(Variable *xx, Variable *yy, Variable *zz) : Ternary(xx, yy, zz) {
     type = "|X - Y| = Z";
     rx.growTo(x->domain.maxSize());
     ry.growTo(y->domain.maxSize());

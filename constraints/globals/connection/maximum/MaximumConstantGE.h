@@ -10,7 +10,7 @@ class MaximumConstantGE : public MaximumConstant {
     int sentinel1, sentinel2;
 
    public:
-    MaximumConstantGE(Problem &p, vec<Variable *> &vars, int kk) : MaximumConstant(p, vars, kk) {
+    MaximumConstantGE(vec<Variable *> &vars, int kk) : MaximumConstant(vars, kk) {
         sentinel1 = 0;
         sentinel2 = vars.size() - 1;
         type      = "Maximum Constant GE";

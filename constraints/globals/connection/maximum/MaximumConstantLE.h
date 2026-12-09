@@ -6,7 +6,7 @@
 namespace Cosoco {
 class MaximumConstantLE : public MaximumConstant {
    public:
-    MaximumConstantLE(Problem &p, vec<Variable *> &vars, int kk) : MaximumConstant(p, vars, kk) { type = "Maximum Constant LE"; }
+    MaximumConstantLE(vec<Variable *> &vars, int kk) : MaximumConstant(vars, kk) { type = "Maximum Constant LE"; }
 
     bool filter(Variable *dummy) override;
     bool isSatisfiedBy(vec<int> &tuple) override;

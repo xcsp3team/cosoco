@@ -15,8 +15,8 @@ bool Cosoco::Unary::isSatisfiedBy(Cosoco::vec<int> &tuple) { return values.conta
 // Construction and initialisation
 //----------------------------------------------------------
 
-Unary::Unary(Problem &p, Variable *xx, const vec<int> &vals, bool areS)
-    : Constraint(p, createScopeVec(xx)), x(xx), done(false), areSupports(areS) {
+Unary::Unary(Variable *xx, const vec<int> &vals, bool areS)
+    : Constraint(createScopeVec(xx)), x(xx), done(false), areSupports(areS) {
     vals.copyTo(values);
     type = "Unary";
 }

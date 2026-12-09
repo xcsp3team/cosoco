@@ -115,8 +115,8 @@ bool SumSimpleEQ::filter(Variable *dummy) {
 //----------------------------------------------
 
 
-SumWeightedEQ::SumWeightedEQ(Problem &p, vec<Variable *> &vars, vec<int> &coefs, long l) : WeightedSum(p, vars, coefs, l) {
+SumWeightedEQ::SumWeightedEQ(vec<Variable *> &vars, vec<int> &coefs, long l) : WeightedSum(vars, coefs, l) {
     type = "SumWeightedEQ";
 }
 
-SumSimpleEQ::SumSimpleEQ(Problem &p, vec<Variable *> &vars, long l) : SimpleSum(p, vars, l) { type = "SumEQ"; }
+SumSimpleEQ::SumSimpleEQ(vec<Variable *> &vars, long l) : SimpleSum(vars, l) { type = "SumEQ"; }

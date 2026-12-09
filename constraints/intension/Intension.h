@@ -1,6 +1,7 @@
 #ifndef INTENSION_H
 #define INTENSION_H
 
+#include "ObjectiveConstraint.h"
 #include "XCSP3Tree.h"
 #include "constraints/Constraint.h"
 using namespace XCSP3Core;
@@ -12,7 +13,7 @@ class Intension : public Constraint, public ObjectiveConstraint {
 
    public:
     // Constructors
-    Intension(Problem &p, Tree *tree, vec<Variable *> &scope) : Constraint(p, scope), evaluator(tree) { type = "Intension"; }
+    Intension(Tree *tree, vec<Variable *> &scope) : Constraint(scope), evaluator(tree) { type = "Intension"; }
 
 
     // filtering

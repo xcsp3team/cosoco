@@ -170,8 +170,7 @@ void BinPacking::delayedConstruction(int id) {
 }
 
 
-BinPacking::BinPacking(Problem &p, vec<Variable *> &vars, vec<int> &_sizes, vec<int> &_limits)
-    : GlobalConstraint(p, "BinPacking", vars) {
+BinPacking::BinPacking(vec<Variable *> &vars, vec<int> &_sizes, vec<int> &_limits) : GlobalConstraint("BinPacking", vars) {
     nItems = _sizes.size();
     nBins  = _limits.size();
     _sizes.copyTo(sizes);

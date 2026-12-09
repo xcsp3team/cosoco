@@ -51,6 +51,6 @@ bool DistNE::isASupportFor(int vy, Variable *z) {
 //----------------------------------------------
 // Construction and initialisation
 //----------------------------------------------
-DistNE::DistNE(Problem &p, Variable *xx, Variable *yy, int kk) : Binary(p, xx, yy), k(kk) { type = "|X - Y| != k"; }
+DistNE::DistNE(Variable *xx, Variable *yy, int kk) : Binary(xx, yy), k(kk) { type = "|X - Y| != k"; }
 
-DistEQ::DistEQ(Problem &p, Variable *xx, Variable *yy, int kk) : Binary(p, xx, yy), k(kk) { type = "|X - Y| = k"; }
+DistEQ::DistEQ(Variable *xx, Variable *yy, int kk) : Binary(xx, yy), k(kk) { type = "|X - Y| = k"; }

@@ -11,7 +11,7 @@ class Lexicographic : public GlobalConstraint {
     bool                         strict;
     VariablePositionInConstraint variablePosition;
 
-    Lexicographic(Problem &p, vec<Variable *> &X, vec<Variable *> &Y, bool st);
+    Lexicographic(vec<Variable *> &X, vec<Variable *> &Y, bool st);
     void delayedConstruction(int id) override;
 
     bool isCorrectlyDefined() override;
@@ -36,12 +36,12 @@ class Lexicographic : public GlobalConstraint {
 
 class LexicographicLT : public Lexicographic {
    public:
-    LexicographicLT(Problem &p, vec<Variable *> &X, vec<Variable *> &Y) : Lexicographic(p, X, Y, true) { }
+    LexicographicLT(vec<Variable *> &X, vec<Variable *> &Y) : Lexicographic(X, Y, true) { }
 };
 
 class LexicographicLE : public Lexicographic {
    public:
-    LexicographicLE(Problem &p, vec<Variable *> &X, vec<Variable *> &Y) : Lexicographic(p, X, Y, false) { }
+    LexicographicLE(vec<Variable *> &X, vec<Variable *> &Y) : Lexicographic(X, Y, false) { }
 };
 }   // namespace Cosoco
 

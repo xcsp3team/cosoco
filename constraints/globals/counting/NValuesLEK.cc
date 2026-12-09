@@ -82,4 +82,4 @@ long NValuesLEK::computeScore(vec<int> &solution) { return countDistinct(solutio
 //----------------------------------------------
 
 
-NValuesLEK::NValuesLEK(Problem &p, vec<Variable *> &vars, int kk) : GlobalConstraint(p, "NValues <= k", vars), k(kk) { }
+NValuesLEK::NValuesLEK(vec<Variable *> &vars, int kk) : GlobalConstraint("NValues <= k", vars), k(kk) { }

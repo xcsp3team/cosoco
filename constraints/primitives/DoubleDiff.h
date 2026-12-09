@@ -19,7 +19,7 @@ class DoubleDiff : public Constraint {
 
    public:
     // Constructors
-    DoubleDiff(Problem &p, Variable *xx1, Variable *xx2, Variable *yy1, Variable *yy2);
+    DoubleDiff(Variable *xx1, Variable *xx2, Variable *yy1, Variable *yy2);
 
     // filtering
     bool filter(Variable *x) override;
