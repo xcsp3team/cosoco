@@ -55,11 +55,7 @@ void Constraint::delayedConstruction(int id) {
 
 void Constraint::makeDelayedConstruction(int id) {
     assert(scope.size() > 0);   // scopeInitialisation have to be done
-    arity = scope.size();
-
-
-    unassignedVariablesIdx.setCapacity(arity, true);
-    assert(unassignedVariablesIdx.size() == arity);
+    unassignedVariablesIdx.setCapacity(scope.size(), true);
 
     wdeg.growTo(scope.size());
     idc = id;

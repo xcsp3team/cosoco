@@ -1823,7 +1823,7 @@ void CosocoCallbacks::buildConstraintNoOverlap(string id, vector<vector<XVariabl
         lengths.back().push_back(varLengths[i]);
         string auxVar = "__av" + std::to_string(auxiliaryIdx++) + "__";
         buildVariableInteger(auxVar, intLengths[i], intLengths[i]);
-        lengths.back().push_back(new XVariable(auxVar, NULL));
+        lengths.back().push_back(new XVariable(auxVar, nullptr));
     }
     buildConstraintNoOverlap(id, origins, lengths, zeroIgnored);
 }
@@ -2412,7 +2412,6 @@ void CosocoCallbacks::buildObjectiveMinimize(ExpressionObjective type, vector<XV
             xc.val         = INT_MIN;
             buildConstraintSum("objective", trees, c, xc);
             auto *oc = dynamic_cast<ObjectiveConstraint *>(problem->constraints.last());
-            std::cout << problem->constraints.last()->type << std::endl;
             po->addObjectiveLB(oc, true);
             break;
         }
