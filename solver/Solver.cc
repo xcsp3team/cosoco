@@ -575,8 +575,6 @@ bool Solver::filterConstraint(Cosoco::Constraint *c, Cosoco::Variable *x) {
     nbDeletedValuesByAVariable = 0;
     currentFilteredConstraint  = c;
 
-    c->timestamp = ++timestamp;
-
     doProfiling && profiling->beforeConstraintCall(c);
     bool noConflict = c->filter(x);
     doProfiling && profiling->afterConstraintCall(c, nbDeletedValuesByAVariable);
