@@ -47,7 +47,8 @@ bool AdapterAC3rm::revise(Variable *x, int posx) {
     for(int idv : reverse(x->domain)) {
         vec<int> *currentResidue = residue(posx, idv);
         assert(currentResidue == nullptr || (*currentResidue)[posx] == idv);
-        for(int i = 0; i < scope.size(); i++) current[i] = scope[i]->domain.toVal((*currentResidue)[i]);
+        if(currentResidue != nullptr)
+            for(int i = 0; i < scope.size(); i++) current[i] = scope[i]->domain.toVal((*currentResidue)[i]);
         if(currentResidue == nullptr || constraint->isSatisfiedBy(current) == false)
             if(seekSupport(posx, idv) == false && solver->delIdv(x, idv) == false)
                 return false;

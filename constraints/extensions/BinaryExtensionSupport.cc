@@ -50,7 +50,7 @@ bool BinaryExtensionSupport::filterOn(Variable *xx, Variable *yy, vec<vec<int>> 
 
 bool BinaryExtensionSupport::filter(Variable *dummy) {
     if(x->size() == 1) {
-        vec<bool> appears;
+        appears.clear();
         appears.growTo(y->domain.maxSize(), false);
         for(int i : supportsForX[x->domain[0]]) appears[i] = true;
 
@@ -61,7 +61,7 @@ bool BinaryExtensionSupport::filter(Variable *dummy) {
         return solver->entail(this);
     }
     if(y->size() == 1) {
-        vec<bool> appears;
+        appears.clear();
         appears.growTo(x->domain.maxSize(), false);
         for(int i : supportsForY[y->domain[0]]) appears[i] = true;
 
