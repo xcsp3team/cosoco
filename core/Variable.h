@@ -26,16 +26,15 @@ class Variable {
     vec<std::pair<Constraint *, int>> constraints;   // Set of constraints where it occurs with the position in the scope
 
     // Datas used for some algorithms (some heuristics and so on...)
-    double            wdeg;    // The wdeg value
-    const int         array;   // the array in which the variable appear (-1 if none)
-    const std::string _name;   // I do not like _ but... useful for name() function
+    double    wdeg;    // The wdeg value
+    const int array;   // the array in which the variable appear (-1 if none)
 
 
     // Construction methods
     void delayedConstruction(int id, int nbVars) const;   // This function is called at the end of the construction of the problem
     void addConstraint(Constraint *c, int posx);          // This constraint contains the variable at position posx
 
-    Variable(std::string n, Domain &d, int id, int a);   // Do not use it directly (use Problem::createVariable)
+    Variable(Domain &d, int id, int a);   // Do not use it directly (use Problem::createVariable)
 
     // Delete Methods
     void delIdv(int idv, int lvl);      // Do not use directly, use solver's one. Returns true if it has to be added to the trail
@@ -53,9 +52,6 @@ class Variable {
 
     // Minor methods
     void display(bool allDetails = false);   // displayCurrentBranch
-
-
-    const char *name() { return _name.c_str(); }   // The name
 
 
     // ----------  shortcut methods

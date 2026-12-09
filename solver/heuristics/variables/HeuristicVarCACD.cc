@@ -29,8 +29,8 @@ void HeuristicVarCACD::reset() {
 Variable *HeuristicVarCACD::select() {
     if(solver.warmStart && solver.conflicts == 0 && solver.nbSolutions == 0) {
         for(int i = 0; i < solver.decisionVariables.size(); i++)
-            if(solver.decisionVariables[i]->_name.rfind("__av", 0) != 0)
-                return solver.decisionVariables[i];
+            // if(solver.decisionVariables[i]->_name.rfind("__av", 0) != 0)
+            return solver.decisionVariables[i];
     }
 
     if(solver.warmStart == false && solver.statistics[restarts] < 1 && solver.nbSolutions == 0) {

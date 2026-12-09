@@ -55,9 +55,10 @@ void Problem::addConstraint(Constraint *c) {
 Variable *Problem::createVariable(std::string n, Domain &d, int array) {
     if(isConstructionDone)
         throw std::logic_error("Construction of the problem is already done! You can not add variables");
-    auto *v = new Variable(n, d, nbVariables(), array);
+    auto *v = new Variable(d, nbVariables(), array);
     variables.push(v);
-    mapping[v->name()] = v;
+    variablesNames.push(n);
+    mapping[n] = v;
     return v;
 }
 
@@ -66,9 +67,9 @@ Variable *Problem::createVariable(std::string n, Domain &d, int array) {
 bool Problem::checkSolution(vec<int> &uselessVariables) {
     vec<int> tuple;
     // All variables must be assigned
-    for(Variable *v : variables)
-        if(v->size() != 1 && uselessVariables[v->idx] == false) {
-            fprintf(stderr, "Solution Error : var %s has domain of size %d\n", v->name(), v->size());
+    for(Variable *x : variables)
+        if(x->size() != 1 && uselessVariables[x->idx] == false) {
+            fprintf(stderr, "Solution Error : var %s has domain of size %d\n", x->idx, x->size());
             return false;
         }
 
@@ -77,8 +78,7 @@ bool Problem::checkSolution(vec<int> &uselessVariables) {
         for(Variable *x : c->scope) tuple.push(x->domain.toVal(x->domain[0]));
 
         if(c->isSatisfiedBy(tuple) == false) {
-            for(Variable *x : c->scope)
-                std::cout << x->name() << " " << x->value() << " " << x->domain.toVal(x->domain[0]) << endl;
+            for(Variable *x : c->scope) std::cout << x->idx << " " << x->value() << " " << x->domain.toVal(x->domain[0]) << endl;
             c->display(true);
             fprintf(stderr, "Solution Error : (core %d) constraint number %d (name %s) is not valid\n", solver->core, c->idc,
                     c->type.c_str());

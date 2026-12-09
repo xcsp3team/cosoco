@@ -18,16 +18,10 @@
 #include "Reification.h"
 #include "SumBoolean.h"
 #include "Xor.h"
-#include "constraints/globals/connection/maximum/MaximumVariableEQ.h"
-#include "constraints/globals/connection/minimum/MinimumVariableEQ.h"
 #include "extensions/Extension.h"
 #include "extensions/Unary.h"
 #include "genericFiltering/AC3rm.h"
 #include "globals/counting/AtLeastK.h"
-#include "globals/summing/Sum.h"
-#include "globals/summing/SumEQ.h"
-#include "globals/summing/SumGE.h"
-#include "globals/summing/SumNE.h"
 #include "intension/Intension.h"
 #include "primitives/Add.h"
 #include "primitives/DiffXY.h"
@@ -36,7 +30,6 @@
 #include "primitives/GEUnary.h"
 #include "primitives/LE.h"
 #include "primitives/LEUnary.h"
-#include "primitives/xEqOryk.h"
 
 using namespace XCSP3Core;
 
@@ -216,10 +209,12 @@ void ManageIntension::intension(std::string id, Tree *tree) {
         // Unary constraints
         if(tree->arity() == 1 && callbacks.startToParseObjective == false) {
             std::map<std::string, int> tuple;
-            Variable                  *x = callbacks.problem->mapping[tree->listOfVariables[0]];
-            vec<int>                   values;
+            std::string                name = tree->listOfVariables[0];
+
+            Variable *x = callbacks.problem->mapping[name];
+            vec<int>  values;
             for(int idv : x->domain) {
-                tuple[x->_name] = x->domain.toVal(idv);
+                tuple[name] = x->domain.toVal(idv);
                 if(tree->evaluate(tuple))
                     values.push(x->domain.toVal(idv));
             }
@@ -242,7 +237,7 @@ void ManageIntension::intension(std::string id, Tree *tree) {
             if(nodeContainsVar(tree->root->parameters[0], nv->var) == false) {
                 int pos = -1;
                 for(int i = 0; i < scope.size(); i++)
-                    if(scope[i]->_name == nv->var)
+                    if(tree->listOfVariables[i] == nv->var)
                         pos = i;
                 Variable *tmp2               = scope[pos];
                 scope[pos]                   = scope.last();
@@ -251,7 +246,7 @@ void ManageIntension::intension(std::string id, Tree *tree) {
                 tree->listOfVariables[pos]   = tree->listOfVariables.back();
                 tree->listOfVariables.back() = tmp3;
 
-                assert(scope.last()->_name == nv->var);
+                assert(tree->listOfVariables[tree->listOfVariables.size() - 1] == nv->var);
             }
         }
 
@@ -283,7 +278,7 @@ void ManageIntension::intension(std::string id, Tree *tree) {
                 Extension *ext = dynamic_cast<Extension *>(callbacks.problem->constraints.last());
                 if(ext != nullptr)
                     std::cout << "[support: " << ext->isSupport << " , tuples: " << ext->nbTuples() << "]" << std::endl;
-                for(Variable *x : scope) std::cout << x->_name << "(" << x->domain.maxSize() << ")" << " ";
+                for(Variable *x : scope) std::cout << x->idx << "(" << x->domain.maxSize() << ")" << " ";
                 std::cout << "\n";
             }
             return;
@@ -457,7 +452,6 @@ bool ManageIntension::toExtension(std::string id, XCSP3Core::Tree *tree, vec<Var
     double nbTuples = 1;
 
     // Compute cartesian product
-    std::cout << tree->listOfVariables[1] << std::endl;
     for(Variable *x : scope) nbTuples *= x->domain.maxSize();
     if(tree->root->type == OEQ && tree->root->parameters[1]->type == OVAR)   // Easy to compute
         nbTuples = nbTuples / scope.last()->domain.maxSize();
@@ -481,8 +475,9 @@ bool ManageIntension::toExtension(std::string id, XCSP3Core::Tree *tree, vec<Var
     // Create generic intension
     std::string expr   = tree->toString();
     char        letter = 'a';
-    for(Variable *x : scope) {
-        replace_all_occurrences(expr, x->_name, {letter});
+    int         i      = 0;
+    for(auto s : tree->listOfVariables) {
+        replace_all_occurrences(expr, s, {letter});
         letter++;
     }
 

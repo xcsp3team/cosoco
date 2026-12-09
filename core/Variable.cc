@@ -9,8 +9,7 @@ using namespace Cosoco;
 
 
 // Construction and Initialisation
-Variable::Variable(std::string n, Domain &d, int id, int a)
-    : timestamp(0), idx(id), array(a), domain(d), _name(std::move(n)), wdeg(1) { }
+Variable::Variable(Domain &d, int id, int a) : timestamp(0), idx(id), array(a), domain(d), wdeg(1) { }
 
 
 void Variable::delayedConstruction(int id, int nbVars) const {
@@ -54,7 +53,7 @@ void Variable::assignToVal(int v, int level) { domain.reduceTo(domain.toIdv(v), 
 
 // Display
 void Variable::display(bool allDetails) {
-    printf("Variable %s\n", name());
+    printf("Variable %d\n", idx);
     if(allDetails)
         for(auto &pair : constraints) {
             printf("     ");

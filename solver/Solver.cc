@@ -406,8 +406,8 @@ void Solver::newDecision(Variable *x, int idv) {
     decisionVariables.del(x);
     trail_lim.push(trail.size());   // a new decision level, store the current trail
     decisionVariablesId.push(idv);
-    verbose.log(DEBUGVERBOSE, "%slvl %d : %s = %d (initial domain= %d) %s\n", KGRN, decisionLevel(), x->name(),
-                x->domain.toVal(idv), x->size(), KNRM);
+    // verbose.log(DEBUGVERBOSE, "%slvl %d : %s = %d (initial domain= %d) %s\n", KGRN, decisionLevel(), x->name(),
+    // x->domain.toVal(idv), x->size(), KNRM);
 
     assignToIdv(x, idv);
     for(auto &pair : x->constraints) pair.first->assignVariable(x, pair.second);
@@ -694,7 +694,7 @@ bool Solver::delIdv(Variable *x, int idv) {
     propagations++;
     if(decisionLevel() == 0)
         statistics[rootPropagations]++;
-    verbose.log(FULLVERBOSE, "   lvl %d : %s (|d|=%d) -= {%d}\n", decisionLevel(), x->name(), x->size(), x->domain.toVal(idv));
+    // verbose.log(FULLVERBOSE, "   lvl %d : %s (|d|=%d) -= {%d}\n", decisionLevel(), x->name(), x->size(), x->domain.toVal(idv));
     addToQueue(x);
     return x->size() != 0;
 }
@@ -731,7 +731,7 @@ bool Solver::assignToVal(Variable *x, int v) {
 
     x->assignToIdv(idv, decisionLevel());
     addToQueue(x);
-    verbose.log(FULLVERBOSE, "   lvl %d : %s = %d\n", decisionLevel(), x->name(), v);
+    // verbose.log(FULLVERBOSE, "   lvl %d : %s = %d\n", decisionLevel(), x->name(), v);
     return true;
 }
 
@@ -757,7 +757,7 @@ bool Solver::assignToIdv(Variable *x, int idv) {
 
 
     addToQueue(x);
-    verbose.log(FULLVERBOSE, "   lvl %d : %s = %d\n", decisionLevel(), x->name(), x->domain.toVal(idv));
+    // verbose.log(FULLVERBOSE, "   lvl %d : %s = %d\n", decisionLevel(), x->name(), x->domain.toVal(idv));
     return true;
 }
 //----------------------------------------------
@@ -1062,7 +1062,7 @@ void Solver::displayCurrentSolution(int verbosity) {
     if(verbosity == 1) {
         printf("v ");
         for(Variable *x : problem.variables)
-            if(x->_name.rfind("__av", 0) != 0 /* && x->array == -1 */) {
+            if(x->idx < problem.nbOriginalVars /* && x->array == -1 */) {
                 if(uselessVariables[x->idx])
                     printf("* ");
                 else
@@ -1078,9 +1078,7 @@ void Solver::displayCurrentSolution(int verbosity) {
     printf("v <list> ");
     // for(std::string tmp : problem.arrayNames) std::cout << tmp << " ";
 
-    for(Variable *x : problem.variables)
-        if(x->_name.rfind("__av", 0) != 0 /* && x->array == -1 */)
-            printf("%s ", x->name());
+    for(int i = 0; i < problem.nbOriginalVars; i++) printf("%s ", problem.variablesNames[i].c_str());
     printf("</list>\n");
     printf("v <values> ");
 
@@ -1091,13 +1089,12 @@ void Solver::displayCurrentSolution(int verbosity) {
             else
                 printf("%d ", lastSolution[x->idx]);
 */
-    for(Variable *x : problem.variables)
-        if(x->_name.rfind("__av", 0) != 0 /* && x->array == -1 */) {
-            if(uselessVariables[x->idx])
-                printf("* ");
-            else
-                printf("%d ", lastSolution[x->idx]);
-        }
+    for(int i = 0; i < problem.nbOriginalVars; i++)
+        if(uselessVariables[i])
+            printf("* ");
+        else
+            printf("%d ", lastSolution[i]);
+
     printf("</values>\n");
 
     printf("v </instantiation>\n");
@@ -1113,7 +1110,7 @@ void Solver::displayTrail() {   // DEBUG method
             fprintf(stderr, " | ");
             tmp++;
         }
-        fprintf(stderr, "%s", trail[i]->name());
+        fprintf(stderr, "%s", trail[i]->idx);
     }
     fprintf(stderr, "\n");
 }
