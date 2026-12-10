@@ -48,8 +48,9 @@ bool AdapterAC3rm::revise(Variable *x, int posx) {
         vec<int> *currentResidue = residue(posx, idv);
         assert(currentResidue == nullptr || (*currentResidue)[posx] == idv);
         if(currentResidue != nullptr)
-            for(int i = 0; i < scope.size(); i++) current[i] = scope[i]->domain.toVal((*currentResidue)[i]);
-        if(currentResidue == nullptr || constraint->isSatisfiedBy(current) == false)
+            for(int i = 0; i < scope.size(); i++) current[i] = constraint->scope[i]->domain.toVal((*currentResidue)[i]);
+        
+        if(currentResidue == nullptr || isSatisfiedBy(current) == false)
             if(seekSupport(posx, idv) == false && solver->delIdv(x, idv) == false)
                 return false;
     }
@@ -62,8 +63,8 @@ bool AdapterAC3rm::seekSupport(int posx, int idv) {
 
     while(tupleIterator.hasNextTuple()) {
         vec<int> &tmp = *(tupleIterator.nextTuple());
-        for(int i = 0; i < scope.size(); i++) current[i] = scope[i]->domain.toVal(tmp[i]);
-        if(constraint->isSatisfiedBy(tmp)) {
+        for(int i = 0; i < scope.size(); i++) current[i] = constraint->scope[i]->domain.toVal(tmp[i]);
+        if(isSatisfiedBy(current)) {
             storeResidues(tmp);
             return true;
         }

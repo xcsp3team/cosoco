@@ -2183,7 +2183,7 @@ void CosocoCallbacks::buildObjectiveMinimize(ExpressionObjective type, vec<Varia
             break;
         }
         case NVALUES_O: {
-            problem->addConstraint(new NValuesLEK(variables, variables.size()) + 1);
+            problem->addConstraint(new NValuesLEK(variables, variables.size() + 1));
             auto *oc = dynamic_cast<ObjectiveConstraint *>(problem->constraints.last());
             po->addObjectiveUB(oc, true);
             break;
