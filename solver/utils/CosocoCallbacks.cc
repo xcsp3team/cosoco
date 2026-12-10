@@ -1280,6 +1280,11 @@ void CosocoCallbacks::buildConstraintElement(string id, vector<XVariable *> &lis
 
 void CosocoCallbacks::buildConstraintElement(string id, vector<int> &list, int startIndex, XVariable *index, RankType rank,
                                              XVariable *value) {
+    problem->addConstraint(
+        new ElementIntegerVariable(vector2vec(list), problem->mapping[index->id], problem->mapping[value->id], startIndex));
+    return;
+
+
     vec<Variable *> tmp;
     vec<vec<int>>   tuples;
     Variable       *idx = problem->mapping[index->id];
@@ -2183,7 +2188,8 @@ void CosocoCallbacks::buildObjectiveMinimize(ExpressionObjective type, vec<Varia
             break;
         }
         case NVALUES_O: {
-            problem->addConstraint(new NValuesLEK(variables, variables.size()) + 1);
+            problem->addConstraint(new NValuesLEK(variables, variables.size() + 1));
+            std::cout << problem->constraints.last()->type << std::endl;
             auto *oc = dynamic_cast<ObjectiveConstraint *>(problem->constraints.last());
             po->addObjectiveUB(oc, true);
             break;
