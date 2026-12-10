@@ -13,6 +13,7 @@ namespace Cosoco {
 class HeuristicVarDomWdeg : public HeuristicVar, ObserverConflict, ObserverNewDecision, ObserverDeleteDecision {
     vec<vec<double>> constraintsWeights;
     vec<double>      variablesWeights;
+    bool             optimize;
 
    public:
     explicit HeuristicVarDomWdeg(Solver &s);

@@ -18,6 +18,7 @@ class HeuristicVarCACD : public HeuristicVar, ObserverConflict, ObserverNewDecis
     vec<double> cscores;   // the score of constraints (mainly used for CHS)
 
     vec<vec<double> > cvscores;
+    bool              optimize;
 
    public:
     explicit HeuristicVarCACD(Solver &s);

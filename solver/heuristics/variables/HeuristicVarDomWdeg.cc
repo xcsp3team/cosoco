@@ -14,6 +14,7 @@ HeuristicVarDomWdeg::HeuristicVarDomWdeg(Solver &s) : HeuristicVar(s) {
     for(int i = 0; i < constraintsWeights.size(); i++)
         constraintsWeights[i].growTo(solver.problem.constraints[i]->scope.size(), 0);
     variablesWeights.growTo(s.problem.nbVariables(), 0);
+    optimize = options::boolOptions["wopt"].value;
 }
 
 
@@ -115,7 +116,7 @@ void HeuristicVarDomWdeg::notifyConflict(Constraint *c, int level) {
     } else {
         for(int i = 0; i < c->unassignedVariablesIdx.size(); i++) {
             int posx = c->unassignedVariablesIdx[i];
-            if(c->isResponsibleForConflict(posx) == false && c->scope[posx]->size() > 0)
+            if(optimize && c->isResponsibleForConflict(posx) == false)
                 continue;
             if(mode == ABSCON) {
                 c->wdeg[posx]++;

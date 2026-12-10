@@ -17,6 +17,7 @@ HeuristicVarCACD::HeuristicVarCACD(Solver &s) : HeuristicVar(s) {
     cscores.growTo(solver.problem.nbConstraints());
     cvscores.growTo(solver.problem.nbConstraints());
     for(int i = 0; i < cvscores.size(); i++) cvscores[i].growTo(solver.problem.constraints[i]->scope.size());
+    optimize = options::boolOptions["wopt"].value;
 }
 
 
@@ -75,7 +76,7 @@ void HeuristicVarCACD::notifyConflict(Constraint *c, int level) {
 
     for(int i = 0; i < c->unassignedVariablesIdx.size(); i++) {
         int posx = c->unassignedVariablesIdx[i];
-        if(c->isResponsibleForConflict(posx) == false && c->scope[posx]->size() > 0)
+        if(optimize && c->isResponsibleForConflict(posx) == false)
             continue;
         Variable *y = c->scope[posx];
         increment   = 1.0 / (c->unassignedVariablesIdx.size() * (y->size() == 0 ? 0.5 : y->size()));
