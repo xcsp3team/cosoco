@@ -11,7 +11,7 @@ class MinimumConstantEQ : public MinimumConstant {
     Variable *sentinel1, *sentinel2;
 
    public:
-    MinimumConstantEQ(Problem &p, vec<Variable *> &vars, int kk) : MinimumConstant(p, vars, kk) {
+    MinimumConstantEQ(vec<Variable *> &vars, int kk) : MinimumConstant(vars, kk) {
         sentinel1 = scope[0];
         sentinel2 = scope[1];
         type      = "Minimum Constant EQ";

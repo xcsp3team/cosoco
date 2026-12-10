@@ -216,7 +216,7 @@ bool Mult3EQ::filter(Variable *dummy) {
 // Construction and initialisation
 //----------------------------------------------
 
-Mult3EQ::Mult3EQ(Problem &p, Variable *xx, Variable *yy, Variable *zz) : Ternary(p, xx, yy, zz) {
+Mult3EQ::Mult3EQ(Variable *xx, Variable *yy, Variable *zz) : Ternary(xx, yy, zz) {
     type = "X * Y = Z";
     std::cout << xx->_name << " " << yy->_name << " " << zz->_name << "\n";
     rx.growTo(x->domain.maxSize(), 0);

@@ -4,6 +4,7 @@
 
 #ifndef COSOCO_LEUNARY_H
 #define COSOCO_LEUNARY_H
+#include "ObjectiveConstraint.h"
 #include "constraints/Constraint.h"
 
 
@@ -13,7 +14,7 @@ class LEUnary : public Constraint, public ObjectiveConstraint {
    public:
     int k;
     // Constructors
-    LEUnary(Problem &p, Variable *x, int k);
+    LEUnary(Variable *x, int k);
 
     // filtering
     bool filter(Variable *x) override;

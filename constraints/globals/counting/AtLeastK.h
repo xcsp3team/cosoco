@@ -12,7 +12,7 @@ class AtLeastK : public GlobalConstraint {
     VariablePositionInConstraint variablePosition;
 
 
-    AtLeastK(Problem &p, vec<Variable *> &vars, int k, int val);
+    AtLeastK(vec<Variable *> &vars, int k, int val);
     // Filtering method, return false if a conflict occurs
     bool filter(Variable *x) override;
     bool isResponsibleForConflict(int posx) override;

@@ -50,7 +50,7 @@ bool BinaryExtensionSupport::filterOn(Variable *xx, Variable *yy, vec<vec<int>> 
 
 bool BinaryExtensionSupport::filter(Variable *dummy) {
     if(x->size() == 1) {
-        vec<bool> appears;
+        appears.clear();
         appears.growTo(y->domain.maxSize(), false);
         for(int i : supportsForX[x->domain[0]]) appears[i] = true;
 
@@ -61,7 +61,7 @@ bool BinaryExtensionSupport::filter(Variable *dummy) {
         return solver->entail(this);
     }
     if(y->size() == 1) {
-        vec<bool> appears;
+        appears.clear();
         appears.growTo(x->domain.maxSize(), false);
         for(int i : supportsForY[y->domain[0]]) appears[i] = true;
 
@@ -82,8 +82,8 @@ bool BinaryExtensionSupport::filter(Variable *dummy) {
 // Construction and initialisation
 //----------------------------------------------------------
 
-BinaryExtensionSupport::BinaryExtensionSupport(Problem &p, bool support, Variable *xx, Variable *yy)
-    : Extension(p, createScopeVec(xx, yy), 0, support), x(xx), y(yy), nbtuples(0) {
+BinaryExtensionSupport::BinaryExtensionSupport(bool support, Variable *xx, Variable *yy)
+    : Extension(createScopeVec(xx, yy), 0, support), x(xx), y(yy), nbtuples(0) {
     supportsForX.growTo(x->domain.maxSize());
     supportsForY.growTo(y->domain.maxSize());
     type = "Extension - Binary Support";
@@ -92,9 +92,8 @@ BinaryExtensionSupport::BinaryExtensionSupport(Problem &p, bool support, Variabl
 }
 
 
-BinaryExtensionSupport::BinaryExtensionSupport(Problem &p, bool support, Variable *xx, Variable *yy,
-                                               BinaryExtensionSupport *hasSameTuples)
-    : Extension(p, createScopeVec(xx, yy), 0, support), x(xx), y(yy) {
+BinaryExtensionSupport::BinaryExtensionSupport(bool support, Variable *xx, Variable *yy, BinaryExtensionSupport *hasSameTuples)
+    : Extension(createScopeVec(xx, yy), 0, support), x(xx), y(yy) {
     supportsForX.growTo(xx->domain.maxSize());
     supportsForY.growTo(yy->domain.maxSize());
     for(int i = 0; i < hasSameTuples->supportsForX.size(); i++) hasSameTuples->supportsForX[i].copyTo(supportsForX[i]);

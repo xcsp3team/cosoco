@@ -104,7 +104,7 @@ RESULT Optimizer::search() {
             //   Store solution in order to avoid a signal
             bestSolution->begin(best);
             for(int i = 0; i < solver->lastSolution.size(); i++)
-                bestSolution->appendTo(i, solver->problem.variables[i]->useless ? STAR : solver->lastSolution[i]);
+                bestSolution->appendTo(i, solver->uselessVariables[i] ? STAR : solver->lastSolution[i]);
             bestSolution->end(options::boolOptions["colors"].value);
 
             if(progressSaving) {

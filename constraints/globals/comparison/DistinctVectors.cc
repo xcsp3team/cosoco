@@ -199,8 +199,8 @@ void DistinctVectorsK::notifyDeleteDecision(Variable *x, int v, Solver &s, bool 
 }
 
 
-DistinctVectors::DistinctVectors(Cosoco::Problem &p, vec<Variable *> &XX, vec<Variable *> &YY)
-    : GlobalConstraint(p, "Distinct Vectors", Constraint::createScopeVec(&XX, &YY)) {
+DistinctVectors::DistinctVectors(vec<Variable *> &XX, vec<Variable *> &YY)
+    : GlobalConstraint("Distinct Vectors", Constraint::createScopeVec(&XX, &YY)) {
     XX.copyTo(X);
     YY.copyTo(Y);
     size      = X.size();
@@ -218,7 +218,7 @@ DistinctVectors::DistinctVectors(Cosoco::Problem &p, vec<Variable *> &XX, vec<Va
     assert(sentinel1 != sentinel2);
 }
 
-DistinctVectorsK::DistinctVectorsK(Problem &p, vec<vec<Variable *>> &XX) : GlobalConstraint(p, "Distinct Vectors K", 0) {
+DistinctVectorsK::DistinctVectorsK(vec<vec<Variable *>> &XX) : GlobalConstraint("Distinct Vectors K", 0) {
     lists.growTo(XX.size());
     int i = 0;
     for(auto &list : XX) list.copyTo(lists[i++]);

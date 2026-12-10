@@ -16,7 +16,7 @@ class ExactlyK : public GlobalConstraint {
     vec<int> valueToidv;
 
    public:
-    ExactlyK(Problem &p, vec<Variable *> &vars, int k, int val);
+    ExactlyK(vec<Variable *> &vars, int k, int val);
 
     // Filtering method, return false if a conflict occurs
     bool filter(Variable *x) override;

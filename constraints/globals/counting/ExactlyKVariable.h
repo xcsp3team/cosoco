@@ -13,7 +13,7 @@ class ExactlyKVariable : public GlobalConstraint {
     int             nbGuaranteedOccurrences = 0, nbPossibleOccurrences = 0;
 
    public:
-    ExactlyKVariable(Problem &p, vec<Variable *> &vars, Variable *k, int val);
+    ExactlyKVariable(vec<Variable *> &vars, Variable *k, int val);
 
     // Filtering method, return false if a conflict occurs
     bool filter(Variable *dummy) override;

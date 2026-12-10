@@ -211,7 +211,7 @@ bool Circuit::filter(Variable *dummy) {
 // Construction and initialisation
 //----------------------------------------------
 
-Circuit::Circuit(Problem &p, vec<Variable *> &vars) : AllDifferentAC(p, vars) {
+Circuit::Circuit(vec<Variable *> &vars) : AllDifferentAC(vars) {
     type = "Circuit";
     set.setCapacity(vars.size(), false);
     tmp.growTo(scope.size());

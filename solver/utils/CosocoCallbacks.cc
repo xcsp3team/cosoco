@@ -2,6 +2,83 @@
 
 #include "DomainSmallValues.h"
 #include "constraints/primitives/BasicNodes.h"
+
+// All constraint headers (previously pulled in via FactoryConstraints.cc)
+#include <BinaryExtensionSupport.h>
+#include <NoGood.h>
+#include <STR0.h>
+
+#include "Among.h"
+#include "BinPacking.h"
+#include "BinPackingLoad.h"
+#include "CardinalityF.h"
+#include "CardinalityWeak.h"
+#include "CompactTable.h"
+#include "Constraint.h"
+#include "CumulativeVariablesC.h"
+#include "CumulativeVariablesH.h"
+#include "CumulativeVariablesHW.h"
+#include "CumulativeVariablesHWC.h"
+#include "CumulativeVariablesW.h"
+#include "DisjunctiveVars.h"
+#include "Dist2.h"
+#include "DoubleDiff.h"
+#include "ElementMatrixVariable.h"
+#include "MaximumArg.h"
+#include "MinimumConstantEQ.h"
+#include "Mult.h"
+#include "NValuesGEK.h"
+#include "Precedence.h"
+#include "Reification.h"
+#include "SumBoolean.h"
+#include "SumLE.h"
+#include "Xor.h"
+#include "constraints/globals/connection/element/ElementMatrixConstant.h"
+#include "constraints/globals/connection/maximum/MaximumVariableEQ.h"
+#include "constraints/globals/counting/NValuesEQVar.h"
+#include "constraints/globals/graph/Circuit.h"
+#include "constraints/globals/packing/Cumulative.h"
+#include "constraints/globals/packing/NoOverlap.h"
+#include "constraints/globals/summing/SumScalarLEK.h"
+#include "constraints/globals/summing/SumScalarLEVar.h"
+#include "constraints/primitives/xTimesyEQz.h"
+#include "extensions/BinaryExtension.h"
+#include "extensions/MDDExtension.h"
+#include "extensions/STRNeg.h"
+#include "extensions/ShortSTR2.h"
+#include "extensions/Unary.h"
+#include "genericFiltering/AC3rm.h"
+#include "globals/comparison/AllDifferentBC.h"
+#include "globals/comparison/DistinctVectors.h"
+#include "globals/comparison/Lexicographic.h"
+#include "globals/comparison/NotAllEqual.h"
+#include "globals/connection/element/ElementConstant.h"
+#include "globals/connection/element/ElementVariable.h"
+#include "globals/connection/maximum/MaximumConstantGE.h"
+#include "globals/connection/maximum/MaximumConstantLE.h"
+#include "globals/connection/minimum/MinimumConstantGE.h"
+#include "globals/connection/minimum/MinimumConstantLE.h"
+#include "globals/connection/minimum/MinimumVariableEQ.h"
+#include "globals/counting/AtLeastK.h"
+#include "globals/counting/AtMostK.h"
+#include "globals/counting/ExactlyK.h"
+#include "globals/counting/ExactlyKVariable.h"
+#include "globals/counting/NValuesLEK.h"
+#include "globals/summing/Sum.h"
+#include "globals/summing/SumEQ.h"
+#include "globals/summing/SumGE.h"
+#include "globals/summing/SumNE.h"
+#include "intension/Intension.h"
+#include "primitives/Add.h"
+#include "primitives/DiffXY.h"
+#include "primitives/Disjunctive.h"
+#include "primitives/DistXYeqZ.h"
+#include "primitives/EQ.h"
+#include "primitives/GEUnary.h"
+#include "primitives/LE.h"
+#include "primitives/LEUnary.h"
+#include "primitives/xEqOryk.h"
+
 using namespace Cosoco;
 
 bool CosocoCallbacks::matchParams(const std::vector<XCSP3Core::Node *> &parameters) {
@@ -41,7 +118,7 @@ static bool isSatisfiedBy(XCondition &xc, int v) {
             return v >= xc.val;
         case GT:
             return v > xc.val;
-        case EQ:
+        case XCSP3Core::EQ:
             return v == xc.val;
         default:
             return v != xc.val;
@@ -156,7 +233,7 @@ void CosocoCallbacks::buildVariableInteger(string id, vector<int> &values) {
         std::cout << "ici \n";
         buildVariableInteger(id, min, max);
         Variable *x = problem->variables.last();
-        FactoryConstraints::createConstraintUnary(problem, x, vector2vec(values), true);
+        problem->addConstraint(new Unary( x, vector2vec(values), true));
         x->domain.fakeSize = values.size();
         return;
         x = problem->createVariable(id, *(new DomainSmallValue(vector2vec(values))),
@@ -166,7 +243,7 @@ void CosocoCallbacks::buildVariableInteger(string id, vector<int> &values) {
     if(max - min < 1000) {
         buildVariableInteger(id, values[0], values[values.size() - 1]);
         Variable *x = problem->variables.last();
-        FactoryConstraints::createConstraintUnary(problem, x, vector2vec(values), true);
+        problem->addConstraint(new Unary(x, vector2vec(values), true));
         return;
     }
 
@@ -248,11 +325,11 @@ void CosocoCallbacks::buildConstraintExtension(string id, vector<XVariable *> li
 }
 
 void CosocoCallbacks::buildConstraintExtensionAs(string id, vector<XVariable *> list, bool support, bool hasStar) {
-    FactoryConstraints::createConstraintExtensionAs(problem, toMyVariables(list), problem->constraints.last());
+    createExtensionAs(toMyVariables(list), problem->constraints.last());
 }
 
 void CosocoCallbacks::buildConstraintExtension2(const string &id, vec<Variable *> &scope, const vector<vector<int>> &origTuples,
-                                                bool support, bool hasStar) const {
+                                                bool support, bool hasStar) {
     vec<vec<int>> tuples;
     tuples.growTo(origTuples.size());
 
@@ -262,7 +339,7 @@ void CosocoCallbacks::buildConstraintExtension2(const string &id, vec<Variable *
             tuples[i][j] = origTuples[i][j] == STAR ? STAR : scope[j]->domain.toIdv(origTuples[i][j]);
         }
     }
-    FactoryConstraints::createConstraintExtension(problem, scope, tuples, support, hasStar);
+    createExtension(scope, tuples, support, hasStar);
 }
 
 
@@ -270,7 +347,7 @@ void CosocoCallbacks::buildConstraintExtension(string id, XVariable *variable, v
     if(hasStar)
         throw runtime_error("Extension constraint with star is not yet supported");
 
-    FactoryConstraints::createConstraintUnary(problem, problem->mapping[variable->id], vector2vec(tuples), support);
+    problem->addConstraint(new Unary(problem->mapping[variable->id], vector2vec(tuples), support));
 }
 
 
@@ -286,16 +363,19 @@ void CosocoCallbacks::buildConstraintPrimitive(string id, OrderType op, XVariabl
         vars.push(problem->mapping[x->id]);
         vars.push(problem->mapping[y->id]);
         if(op == EQ)
-            FactoryConstraints::createConstraintAllEqual(problem, vars);
+            createAllEqual(vars);
         else
-            FactoryConstraints::createConstraintAllDiff(problem, vars);
+            createAllDiff(vars);
         return;
     }
     if(op == LE || op == LT) {
         vars.clear();
         vars.push(problem->mapping[x->id]);
         vars.push(problem->mapping[y->id]);
-        FactoryConstraints::createConstraintLessThan(problem, vars[0], k, vars[1], op == LT);
+        if(op == LT)
+            problem->addConstraint(new Lt(vars[0], vars[1], k));
+        else
+            problem->addConstraint(new Le(vars[0], vars[1], k));
         return;
     }
     string t = k == 0 ? x->id : "add(" + x->id + "," + std::to_string(k) + ")";
@@ -318,7 +398,7 @@ void CosocoCallbacks::buildConstraintPrimitive(string id, OrderType op, XVariabl
         if((op == LE && v <= k) || (op == GE && v >= k))
             values.push(v);
     }
-    FactoryConstraints::createConstraintUnary(problem, x, values, true);
+    problem->addConstraint(new Unary(x, values, true));
 }
 
 void CosocoCallbacks::buildConstraintPrimitive(string id, XVariable *xx, bool in, int min,
@@ -330,7 +410,7 @@ void CosocoCallbacks::buildConstraintPrimitive(string id, XVariable *xx, bool in
         if(min <= v && v <= max)
             values.push(v);
     }
-    FactoryConstraints::createConstraintUnary(problem, x, values, in);
+    problem->addConstraint(new Unary(x, values, in));
 }
 
 
@@ -343,7 +423,7 @@ void CosocoCallbacks::buildConstraintMult(string id, XVariable *x, XVariable *y,
     Variable *xx = problem->mapping[x->id];
     Variable *yy = problem->mapping[y->id];
     Variable *zz = problem->mapping[z->id];
-    FactoryConstraints::createConstraintMult(problem, xx, yy, zz);
+    createMult(xx, yy, zz);
 }
 
 //--------------------------------------------------------------------------------------
@@ -373,11 +453,11 @@ void CosocoCallbacks::buildConstraintMDD(string id, vector<XVariable *> &list, v
     toMyVariables(list, vars);
     Cosoco::MDD *mdd = nullptr;
     if((mdd = sameMDDAsPrevious(vars)) != nullptr)
-        FactoryConstraints::createConstraintMDD(problem, vars, mdd);
+        problem->addConstraint(new MDDExtension(vars, mdd));
     else {
         vec<XTransition *> trans;
         for(auto &transition : transitions) trans.push(&transition);
-        FactoryConstraints::createConstraintMDD(problem, vars, trans);
+        problem->addConstraint(new MDDExtension(vars, trans));
     }
     nbMDD++;
 }
@@ -388,9 +468,10 @@ void CosocoCallbacks::buildConstraintRegular(string id, vector<XVariable *> &lis
     toMyVariables(list, vars);
 
     // Some variables can appear multiple times.... We replace by a new variable and an allequal
-    for(Variable *x : vars) x->fake = 0;
+    std::set<int> tmp;
+
     for(int i = 0; i < vars.size(); i++) {
-        if(vars[i]->fake == 1) {
+        if(tmp.find(i) != tmp.end()) {
             string       auxVar = "__av" + std::to_string(auxiliaryIdx++) + "__";
             DomainRange *dr     = nullptr;
             if((dr = dynamic_cast<DomainRange *>(&vars[i]->domain)) != nullptr) {
@@ -405,19 +486,19 @@ void CosocoCallbacks::buildConstraintRegular(string id, vector<XVariable *> &lis
             vec<Variable *> tmp;
             tmp.push(vars[i]);
             tmp.push(problem->variables.last());
-            FactoryConstraints::createConstraintAllEqual(problem, tmp);
+            createAllEqual(tmp);
             vars[i] = problem->variables.last();
         }
-        vars[i]->fake = 1;
+        tmp.insert(i);
     }
 
     Cosoco::MDD *mdd = nullptr;
     if((mdd = sameMDDAsPrevious(vars)) != nullptr)
-        FactoryConstraints::createConstraintMDD(problem, vars, mdd);
+        problem->addConstraint(new MDDExtension(vars, mdd));
     else {
         vec<XTransition *> trans;
         for(auto &transition : transitions) trans.push(&transition);
-        FactoryConstraints::createConstraintRegular(problem, vars, start, final, trans);
+        problem->addConstraint(new MDDExtension(vars, MDD::buildFromAutomata(vars, std::move(start), final, trans)));
     }
 }
 
@@ -430,7 +511,7 @@ void CosocoCallbacks::buildConstraintCircuit(string id, vector<XVariable *> &lis
         throw runtime_error("Circuit with startIndex != 0 is not yet supported");
 
     toMyVariables(list, vars);
-    FactoryConstraints::createConstraintCircuit(problem, vars);
+    problem->addConstraint(new Circuit(vars));
 }
 
 
@@ -438,13 +519,11 @@ void CosocoCallbacks::buildConstraintCircuit(string id, vector<XVariable *> &lis
 // Comparison constraints
 //--------------------------------------------------------------------------------------
 
-void CosocoCallbacks::buildConstraintAlldifferent(string id, vector<XVariable *> &list) {
-    FactoryConstraints::createConstraintAllDiff(problem, toMyVariables(list));
-}
+void CosocoCallbacks::buildConstraintAlldifferent(string id, vector<XVariable *> &list) { createAllDiff(toMyVariables(list)); }
 
 
 void CosocoCallbacks::buildConstraintAlldifferentExcept(string id, vector<XVariable *> &list, vector<int> &except) {
-    FactoryConstraints::createConstraintAllDiffExcept(problem, toMyVariables(list), except);
+    createAllDiffExcept(toMyVariables(list), except);
 }
 
 void CosocoCallbacks::buildConstraintAlldifferent(string id, vector<Tree *> &trees) {
@@ -455,7 +534,7 @@ void CosocoCallbacks::buildConstraintAlldifferent(string id, vector<Tree *> &tre
     // core duplication is here
     vars.clear();
     for(auto &auxiliaryVariable : auxiliaryVariables) vars.push(problem->mapping[auxiliaryVariable]);
-    FactoryConstraints::createConstraintAllDiff(problem, vars);
+    createAllDiff(vars);
     /*
     for(unsigned int i = 0; i < trees.size(); i++) {
         for(unsigned int j = i + 1; j < trees.size(); j++) {
@@ -481,7 +560,7 @@ void CosocoCallbacks::buildConstraintAlldifferentList(string id, vector<vector<X
         lists.push();
         toMyVariables(origlist, lists.last());
     }
-    FactoryConstraints::createConstraintAllDiffList(problem, lists);
+    problem->addConstraint(new DistinctVectorsK(lists));
 }
 
 
@@ -498,24 +577,22 @@ void CosocoCallbacks::buildConstraintAlldifferentMatrix(string id, vector<vector
 }
 
 
-void CosocoCallbacks::buildConstraintAllEqual(string id, vector<XVariable *> &list) {
-    FactoryConstraints::createConstraintAllEqual(problem, toMyVariables(list));
-}
+void CosocoCallbacks::buildConstraintAllEqual(string id, vector<XVariable *> &list) { createAllEqual(toMyVariables(list)); }
 
 
 void CosocoCallbacks::buildConstraintNotAllEqual(string id, vector<XVariable *> &list) {
-    FactoryConstraints::createConstraintNotAllEqual(problem, toMyVariables(list));
+    problem->addConstraint(new NotAllEqual(toMyVariables(list)));
 }
 
 
 void CosocoCallbacks::buildConstraintOrdered(string id, vector<XVariable *> &list, OrderType order) {
     vector<int> lengths;
-    FactoryConstraints::createConstraintOrdered(problem, toMyVariables(list), lengths, order);
+    createOrdered(toMyVariables(list), lengths, order);
 }
 
 
 void CosocoCallbacks::buildConstraintOrdered(string id, vector<XVariable *> &list, vector<int> &lengths, OrderType order) {
-    FactoryConstraints::createConstraintOrdered(problem, toMyVariables(list), lengths, order);
+    createOrdered(toMyVariables(list), lengths, order);
 }
 
 void CosocoCallbacks::buildConstraintOrdered(string id, vector<XVariable *> &list, vector<XVariable *> &lengths,
@@ -523,7 +600,7 @@ void CosocoCallbacks::buildConstraintOrdered(string id, vector<XVariable *> &lis
     vec<Variable *> vars, _lengths;
     toMyVariables(list, vars);
     toMyVariables(lengths, _lengths);
-    FactoryConstraints::createConstraintOrdered(problem, vars, _lengths, order);
+    createOrderedVars(vars, _lengths, order);
 }
 
 void CosocoCallbacks::buildConstraintLex(string id, vector<vector<XVariable *>> &lists, OrderType order) {
@@ -550,7 +627,7 @@ void CosocoCallbacks::buildConstraintLex(string id, vector<vector<XVariable *>> 
         } else
             toMyVariables(lists[i + 1], list2);
 
-        FactoryConstraints::createConstraintLex(problem, list1, list2, order);
+        createLex(list1, list2, order);
     }
 }
 
@@ -586,15 +663,15 @@ void CosocoCallbacks::buildConstraintSum(string id, vector<XVariable *> &list, X
 
         if(sumboolean) {
             if(xc.op == EQ) {
-                FactoryConstraints::createConstraintSumBooleanEQ(problem, vars, xc.val);
+                problem->addConstraint(new SumBooleanEQ(vars, xc.val));
                 return;
             }
             if(xc.op == LE) {
-                FactoryConstraints::createConstraintSumBooleanLE(problem, vars, xc.val);
+                problem->addConstraint(new SumBooleanLE(vars, xc.val));
                 return;
             }
             if(xc.op == GE) {
-                FactoryConstraints::createConstraintSumBooleanGE(problem, vars, xc.val);
+                problem->addConstraint(new SumBooleanGE(vars, xc.val));
                 return;
             }
         }
@@ -602,14 +679,14 @@ void CosocoCallbacks::buildConstraintSum(string id, vector<XVariable *> &list, X
 
     if(xc.operandType == INTERVAL) {
         toMyVariables(list);
-        FactoryConstraints::createConstraintSumSimple(problem, vars, xc.min, GE);
-        FactoryConstraints::createConstraintSumSimple(problem, vars, xc.max, LE);
+        createSumSimple(vars, xc.min, GE);
+        createSumSimple(vars, xc.max, LE);
         return;
     }
 
     if(xc.operandType == INTEGER && xc.op != NE && xc.op != IN && xc.op != NOTIN) {
         toMyVariables(list);
-        FactoryConstraints::createConstraintSumSimple(problem, vars, xc.val, xc.op);
+        createSumSimple(vars, xc.val, xc.op);
         return;
     }
 
@@ -648,15 +725,15 @@ void CosocoCallbacks::buildConstraintSum(string id, vec<Variable *> &variables, 
 
         if(sumboolean) {
             if(xc.op == EQ) {
-                FactoryConstraints::createConstraintSumBooleanEQ(problem, variables, xc.val);
+                problem->addConstraint(new SumBooleanEQ(variables, xc.val));
                 return;
             }
             if(xc.op == LE || xc.op == LT) {
-                FactoryConstraints::createConstraintSumBooleanLE(problem, variables, xc.op == LE ? xc.val : xc.val - 1);
+                problem->addConstraint(new SumBooleanLE(variables, xc.op == LE ? xc.val : xc.val - 1));
                 return;
             }
             if(xc.op == GE || xc.op == GT) {
-                FactoryConstraints::createConstraintSumBooleanGE(problem, variables, xc.op == GE ? xc.val : xc.val + 1);
+                problem->addConstraint(new SumBooleanGE(variables, xc.op == GE ? xc.val : xc.val + 1));
                 return;
             }
         }
@@ -669,13 +746,13 @@ void CosocoCallbacks::buildConstraintSum(string id, vec<Variable *> &variables, 
         vals.push(-1);
     }
     if(xc.op != IN && xc.op != NOTIN) {
-        FactoryConstraints::createConstraintSum(problem, tmpVars, vals, xc.val, xc.op);
+        createSum(tmpVars, vals, xc.val, xc.op);
         return;
     }
 
     if(xc.op == IN && xc.operandType == INTERVAL) {
-        FactoryConstraints::createConstraintSum(problem, tmpVars, vals, xc.min, GE);
-        FactoryConstraints::createConstraintSum(problem, tmpVars, vals, xc.max, LE);
+        createSum(tmpVars, vals, xc.min, GE);
+        createSum(tmpVars, vals, xc.max, LE);
         return;
     }
 
@@ -685,7 +762,7 @@ void CosocoCallbacks::buildConstraintSum(string id, vec<Variable *> &variables, 
         vector2vec(coeffs);   // Be careful we change the vector vals :(
         vals.push(-1);
         tmpVars.push(problem->mapping[auxVar]);
-        FactoryConstraints::createConstraintSum(problem, tmpVars, vals, 0, EQ);
+        createSum(tmpVars, vals, 0, EQ);
         return;
     }
     std::vector<int> tmp;
@@ -694,7 +771,7 @@ void CosocoCallbacks::buildConstraintSum(string id, vec<Variable *> &variables, 
     } else
         tmp.assign(xc.set.begin(), xc.set.end());
 
-    for(int i : tmp) FactoryConstraints::createConstraintSum(problem, tmpVars, vals, i, NE);
+    for(int i : tmp) createSum(tmpVars, vals, i, NE);
 }
 
 
@@ -715,7 +792,7 @@ void CosocoCallbacks::buildConstraintSum(string id, vector<XVariable *> &list, v
         vec<Variable *> c;
         toMyVariables(list, vars);
         toMyVariables(coeffs, c);
-        FactoryConstraints::createConstraintSum(problem, vars, c, xc.val, LE);
+        createSumScalarLE(vars, c, xc.val);
         return;
     }
 
@@ -725,7 +802,7 @@ void CosocoCallbacks::buildConstraintSum(string id, vector<XVariable *> &list, v
         toMyVariables(list, vars);
         toMyVariables(coeffs, c);
         Variable *z = problem->mapping[xc.var];
-        FactoryConstraints::createConstraintSum(problem, vars, c, z, LE);
+        createSumScalarLEVar(vars, c, z);
         return;
     }
     vector<Tree *> trees;
@@ -745,7 +822,25 @@ void CosocoCallbacks::buildConstraintSum(string id, vector<Tree *> &trees, XCond
             vec<Cosoco::BasicNode *> nodes;
             vec<Variable *>          vars;
             createArrays(parameters, vars, nodes);
-            FactoryConstraints::createConstraintSumGen(problem, vars, nodes, cond.val, cond.op);
+            switch(cond.op) {
+                case LE:
+                    problem->addConstraint(new SumBooleanGenLE(nodes, vars, cond.val));
+                    break;
+                case LT:
+                    problem->addConstraint(new SumBooleanGenLE(nodes, vars, cond.val - 1));
+                    break;
+                case GE:
+                    problem->addConstraint(new SumBooleanGenGE(nodes, vars, cond.val));
+                    break;
+                case GT:
+                    problem->addConstraint(new SumBooleanGenGE(nodes, vars, cond.val + 1));
+                    break;
+                case EQ:
+                    problem->addConstraint(new SumBooleanGenEQ(nodes, vars, cond.val));
+                    break;
+                default:
+                    throw runtime_error("Operator not expected in SumBooleanGen");
+            }
             return;
         }
     }
@@ -768,28 +863,29 @@ void CosocoCallbacks::buildConstraintSum(string id, vector<Tree *> &trees, vecto
 
 
 void CosocoCallbacks::buildConstraintAtMost(string id, vector<XVariable *> &list, int value, int k) {
-    FactoryConstraints::createConstraintAtMost(problem, toMyVariables(list), value, k);
+    problem->addConstraint(new AtMostK(toMyVariables(list), k, value));
 }
 
 
 void CosocoCallbacks::buildConstraintAtLeast(string id, vector<XVariable *> &list, int value, int k) {
-    FactoryConstraints::createConstraintAtLeast(problem, toMyVariables(list), value, k);
+    problem->addConstraint(new AtLeastK(toMyVariables(list), k, value));
 }
 
 
 void CosocoCallbacks::buildConstraintExactlyK(string id, vector<XVariable *> &list, int value, int k) {
-    FactoryConstraints::createConstraintExactly(problem, toMyVariables(list), value, k);
+    problem->addConstraint(new ExactlyK(toMyVariables(list), k, value));
 }
 
 
 void CosocoCallbacks::buildConstraintExactlyVariable(string id, vector<XVariable *> &list, int value, XVariable *x) {
-    FactoryConstraints::createConstraintExactlyVariable(problem, toMyVariables(list), value, problem->mapping[x->id]);
+    problem->addConstraint(new ExactlyKVariable(toMyVariables(list), problem->mapping[x->id], value));
+    // Note: ExactlyKVariable(Problem&, vars, Variable* k, int val) — k is the variable, val is the value
 }
 
 
 void CosocoCallbacks::buildConstraintNValues(string id, vector<XVariable *> &list, XCondition &xc) {
     if(xc.operandType == VARIABLE && xc.op == EQ) {
-        FactoryConstraints::createConstraintNValuesEQV(problem, toMyVariables(list), problem->mapping[xc.var]);
+        problem->addConstraint(new NValuesEQVar(toMyVariables(list), problem->mapping[xc.var]));
         return;
     }
     if(xc.operandType == VARIABLE)
@@ -797,19 +893,19 @@ void CosocoCallbacks::buildConstraintNValues(string id, vector<XVariable *> &lis
 
     if(xc.operandType == INTEGER) {
         if(xc.op == LE) {
-            FactoryConstraints::createConstraintNValuesLE(problem, toMyVariables(list), xc.val);
+            problem->addConstraint(new NValuesLEK(toMyVariables(list), xc.val));
             return;
         }
         if(xc.op == LT) {
-            FactoryConstraints::createConstraintNValuesLE(problem, toMyVariables(list), xc.val - 1);
+            problem->addConstraint(new NValuesLEK(toMyVariables(list), xc.val - 1));
             return;
         }
         if(xc.op == GE) {
-            FactoryConstraints::createConstraintNValuesGE(problem, toMyVariables(list), xc.val);
+            problem->addConstraint(new NValuesGEK(toMyVariables(list), xc.val));
             return;
         }
         if(xc.op == GT) {
-            FactoryConstraints::createConstraintNValuesGE(problem, toMyVariables(list), xc.val + 1);
+            problem->addConstraint(new NValuesGEK(toMyVariables(list), xc.val + 1));
             return;
         }
         if(xc.op == EQ) {
@@ -817,7 +913,7 @@ void CosocoCallbacks::buildConstraintNValues(string id, vector<XVariable *> &lis
             std::vector<int> tmp;
             tmp.push_back(xc.val);
             buildVariableInteger(auxVar, tmp);
-            FactoryConstraints::createConstraintNValuesEQV(problem, toMyVariables(list), problem->mapping[auxVar]);
+            problem->addConstraint(new NValuesEQVar(toMyVariables(list), problem->mapping[auxVar]));
             return;
         }
         throw runtime_error("c Such nValues constraint Not yes supported");
@@ -828,7 +924,7 @@ void CosocoCallbacks::buildConstraintNValues(string id, vector<XVariable *> &lis
             buildVariableInteger(auxVar, xc.min, xc.max);
         else
             buildVariableInteger(auxVar, xc.set);
-        FactoryConstraints::createConstraintNValuesEQV(problem, toMyVariables(list), problem->mapping[auxVar]);
+        problem->addConstraint(new NValuesEQVar(toMyVariables(list), problem->mapping[auxVar]));
         return;
     }
     assert(xc.op == NOTIN);
@@ -844,7 +940,7 @@ void CosocoCallbacks::buildConstraintNValues(string id, vector<XVariable *> &lis
     string     auxVar = "__av" + std::to_string(auxiliaryIdx++) + "__";
     XVariable *aux    = new XVariable(auxVar, nullptr);
     buildVariableInteger(auxVar, 1, max - min + 2);
-    FactoryConstraints::createConstraintNValuesEQV(problem, toMyVariables(list), problem->mapping[auxVar]);
+    problem->addConstraint(new NValuesEQVar(toMyVariables(list), problem->mapping[auxVar]));
     if(xc.operandType == SET)
         buildConstraintExtension(id, aux, xc.set, false, false);
     else {
@@ -946,7 +1042,7 @@ void CosocoCallbacks::buildConstraintCount(string id, vector<XVariable *> &list,
 
 
 void CosocoCallbacks::buildConstraintAmong(string id, vector<XVariable *> &list, vector<int> &values, int k) {
-    FactoryConstraints::createConstraintAmong(problem, toMyVariables(list), vector2vec(values), k);
+    problem->addConstraint(new Among(toMyVariables(list), vector2vec(values), k));
 }
 
 
@@ -959,7 +1055,7 @@ void CosocoCallbacks::buildConstraintCardinality(string id, vector<XVariable *> 
         auto *x = new XVariable(auxVar, nullptr);
         occurs.push(problem->mapping[x->id]);
     }
-    FactoryConstraints::createConstraintCardinality(problem, id, toMyVariables(list), vector2vec(values), occurs);
+    createCardinality(toMyVariables(list), vector2vec(values), occurs);
     */
     vec<int> v;
     vector2vec(values);
@@ -967,7 +1063,7 @@ void CosocoCallbacks::buildConstraintCardinality(string id, vector<XVariable *> 
     vec<int> min;
     vector2vec(intOccurs);
     vals.copyTo(min);
-    FactoryConstraints::createConstraintCardinality(problem, toMyVariables(list), v, min, min);
+    problem->addConstraint(new CardinalityM(toMyVariables(list), v, min, min));
 }
 
 
@@ -977,7 +1073,7 @@ void CosocoCallbacks::buildConstraintCardinality(string id, vector<XVariable *> 
     for(auto &xv : varOccurs) {
         occurs.push(problem->mapping[xv->id]);
     }
-    FactoryConstraints::createConstraintCardinality(problem, toMyVariables(list), vector2vec(values), occurs);
+    problem->addConstraint(new CardinalityF(toMyVariables(list), vector2vec(values), occurs));
 }
 
 
@@ -990,14 +1086,14 @@ void CosocoCallbacks::buildConstraintCardinality(string id, vector<XVariable *> 
         auto *x = new XVariable(auxVar, nullptr);
         occurs.push(problem->mapping[x->id]);
     }
-    FactoryConstraints::createConstraintCardinality(problem, id, toMyVariables(list), vector2vec(values), occurs);
+    createCardinality(toMyVariables(list), vector2vec(values), occurs);
 */
     vec<int> min, max;
     for(XInterval &xi : intervalOccurs) {
         min.push(xi.min);
         max.push(xi.max);
     }
-    FactoryConstraints::createConstraintCardinality(problem, toMyVariables(list), vector2vec(values), min, max);
+    problem->addConstraint(new CardinalityM(toMyVariables(list), vector2vec(values), min, max));
 }
 
 
@@ -1038,7 +1134,7 @@ void CosocoCallbacks::buildConstraintMaximum(string id, vector<Tree *> &list, XC
             createAuxiliaryVariablesAndExpressions(list, auxiliaryVariables);
             vars.clear();
             for(auto &auxiliaryVariable : auxiliaryVariables) vars.push(problem->mapping[auxiliaryVariable]);
-            FactoryConstraints::createConstraintMaximumVariableEQ(problem, vars, problem->mapping[xc.var]);
+            createMaximumVariableEQ(vars, problem->mapping[xc.var]);
             return;
         }
     }
@@ -1053,7 +1149,7 @@ void CosocoCallbacks::buildConstraintMinimum(string id, vector<Tree *> &list, XC
             createAuxiliaryVariablesAndExpressions(list, auxiliaryVariables);
             vars.clear();
             for(auto &auxiliaryVariable : auxiliaryVariables) vars.push(problem->mapping[auxiliaryVariable]);
-            FactoryConstraints::createConstraintMinimumVariableEQ(problem, vars, problem->mapping[xc.var]);
+            createMinimumVariableEQ(vars, problem->mapping[xc.var]);
             return;
         }
     }
@@ -1063,7 +1159,7 @@ void CosocoCallbacks::buildConstraintMinimum(string id, vector<Tree *> &list, XC
 void CosocoCallbacks::buildConstraintMaximumArg(string id, vector<XVariable *> &list, RankType rank, XCondition &xc) {
     if(xc.op != EQ || xc.operandType != VARIABLE)
         throw runtime_error("maximum arg with condition != (eq,x) not yet implemented");
-    FactoryConstraints::createConstraintMaximumArg(problem, toMyVariables(list), problem->mapping[xc.var], rank);
+    problem->addConstraint(new MaximumArg(toMyVariables(list), problem->mapping[xc.var], rank));
 }
 
 
@@ -1080,7 +1176,7 @@ void CosocoCallbacks::buildConstraintMaximum(string id, vector<XVariable *> &lis
     if(xc.operandType == VARIABLE) {
         if(xc.op == EQ) {
             toMyVariables(list, vars);
-            FactoryConstraints::createConstraintMaximumVariableEQ(problem, vars, problem->mapping[xc.var]);
+            createMaximumVariableEQ(vars, problem->mapping[xc.var]);
         } else
             buildConstraintIntension(id, new Tree(createExpression("max", xc.op, list, xc.var)));
         return;
@@ -1089,23 +1185,23 @@ void CosocoCallbacks::buildConstraintMaximum(string id, vector<XVariable *> &lis
     if(xc.operandType == INTEGER) {
         toMyVariables(list, vars);
         if(xc.op == LE || xc.op == LT) {
-            FactoryConstraints::createConstraintMaximumLE(problem, vars, xc.op == LE ? xc.val : xc.val - 1);
+            problem->addConstraint(new MaximumConstantLE(vars, xc.op == LE ? xc.val : xc.val - 1));
             return;
         }
         if(xc.op == GE || xc.op == GT) {
-            FactoryConstraints::createConstraintMaximumGE(problem, vars, xc.op == GE ? xc.val : xc.val + 1);
+            problem->addConstraint(new MaximumConstantGE(vars, xc.op == GE ? xc.val : xc.val + 1));
             return;
         }
 
         string auxVar = "__av" + std::to_string(auxiliaryIdx++) + "__";
         buildVariableInteger(auxVar, xc.val, xc.val);
-        FactoryConstraints::createConstraintMaximumVariableEQ(problem, vars, problem->mapping[auxVar]);
+        createMaximumVariableEQ(vars, problem->mapping[auxVar]);
         return;
     }
     // Interval
     toMyVariables(list, vars);
-    FactoryConstraints::createConstraintMaximumLE(problem, vars, xc.min);
-    FactoryConstraints::createConstraintMaximumGE(problem, vars, xc.max);
+    problem->addConstraint(new MaximumConstantLE(vars, xc.min));
+    problem->addConstraint(new MaximumConstantGE(vars, xc.max));
 }
 
 
@@ -1113,7 +1209,7 @@ void CosocoCallbacks::buildConstraintMinimum(string id, vector<XVariable *> &lis
     if(xc.operandType == VARIABLE) {
         if(xc.op == EQ) {
             toMyVariables(list, vars);
-            FactoryConstraints::createConstraintMinimumVariableEQ(problem, vars, problem->mapping[xc.var]);
+            createMinimumVariableEQ(vars, problem->mapping[xc.var]);
         } else
             buildConstraintIntension(id, new XCSP3Core::Tree(createExpression("min", xc.op, list, xc.var)));
         return;
@@ -1122,17 +1218,17 @@ void CosocoCallbacks::buildConstraintMinimum(string id, vector<XVariable *> &lis
     if(xc.operandType == INTEGER) {
         toMyVariables(list, vars);
         if(xc.op == LE || xc.op == LT) {
-            FactoryConstraints::createConstraintMinimumLE(problem, vars, xc.op == LE ? xc.val : xc.val - 1);
+            problem->addConstraint(new MinimumConstantLE(vars, xc.op == LE ? xc.val : xc.val - 1));
             return;
         }
         if(xc.op == GE || xc.op == GT) {
-            FactoryConstraints::createConstraintMinimumGE(problem, vars, xc.op == GE ? xc.val : xc.val + 1);
+            problem->addConstraint(new MinimumConstantGE(vars, xc.op == GE ? xc.val : xc.val + 1));
             return;
         }
-        FactoryConstraints::createConstraintMinimumEQ(problem, vars, xc.val);
+        problem->addConstraint(new MinimumConstantEQ(vars, xc.val));
         // string auxVar = "__av" + std::to_string(auxiliaryIdx++) + "__";
         // buildVariableInteger(auxVar, xc.val, xc.val);
-        // FactoryConstraints::createConstraintMinimumVariableEQ(problem, vars, problem->mapping[auxVar]);
+        // createMinimumVariableEQ(vars, problem->mapping[auxVar]);
         //  Tree *tmp = new Tree(createExpression("min", xc.op, list, std::to_string(xc.val)));
         //  tmp->prefixe();
         //  buildConstraintIntension(id, new XCSP3Core::Tree(createExpression("min", xc.op, list, std::to_string(xc.val))));
@@ -1140,15 +1236,15 @@ void CosocoCallbacks::buildConstraintMinimum(string id, vector<XVariable *> &lis
     }
     /// Interval
     toMyVariables(list, vars);
-    FactoryConstraints::createConstraintMinimumLE(problem, vars, xc.min);
-    FactoryConstraints::createConstraintMinimumGE(problem, vars, xc.max);
+    problem->addConstraint(new MinimumConstantLE(vars, xc.min));
+    problem->addConstraint(new MinimumConstantGE(vars, xc.max));
 }
 
 
 void CosocoCallbacks::buildConstraintElement(string id, vector<XVariable *> &list, int startIndex, XVariable *index,
                                              RankType rank, int value) {
     Variable *idx = problem->mapping[index->id];
-    FactoryConstraints::createConstraintElementConstant(problem, toMyVariables(list), idx, startIndex, value);
+    problem->addConstraint(new ElementConstant(toMyVariables(list), idx, value, startIndex == 1));
 }
 
 
@@ -1171,14 +1267,14 @@ void CosocoCallbacks::buildConstraintElement(string id, vector<XVariable *> &lis
                 tuples.last().last() = vars.last()->domain.toIdv(i);
             }
         }
-        FactoryConstraints::createConstraintExtension(problem, vars, tuples, true, true);
+        createExtension(vars, tuples, true, true);
         return;
     }
 
     Variable *idx = problem->mapping[index->id];
     Variable *val = problem->mapping[value->id];
     assert(val != nullptr);
-    FactoryConstraints::createConstraintElementVariable(problem, toMyVariables(list), idx, startIndex, val);
+    problem->addConstraint(new ElementVariable(toMyVariables(list), idx, val, startIndex == 1));
 }
 
 
@@ -1198,7 +1294,7 @@ void CosocoCallbacks::buildConstraintElement(string id, vector<int> &list, int s
             tuples.last().push(val->domain.toIdv(list[v]));
         }
     }
-    FactoryConstraints::createConstraintExtension(problem, tmp, tuples, true, false);
+    createExtension(tmp, tuples, true, false);
 }
 
 void CosocoCallbacks::buildConstraintElement(string id, vector<int> &list, XVariable *index, int startIndex, XCondition &xc) {
@@ -1237,7 +1333,7 @@ void CosocoCallbacks::buildConstraintElement(string id, vector<int> &list, XVari
         vec<Variable *> tmp;
         tmp.push(x);
         tmp.push(z);
-        FactoryConstraints::createConstraintExtension(problem, tmp, tuples, true, false);
+        createExtension(tmp, tuples, true, false);
         return;
     }
 
@@ -1285,7 +1381,7 @@ void CosocoCallbacks::buildConstraintElement(string id, vector<vector<int>> &mat
                 }
             }
         }
-        FactoryConstraints::createConstraintExtension(problem, tmp, tuples, true, false);
+        createExtension(tmp, tuples, true, false);
         return;
     }
 
@@ -1410,7 +1506,7 @@ void CosocoCallbacks::buildConstraintElement(string id, vector<vector<int>> &mat
             }
         }
     }
-    FactoryConstraints::createConstraintExtension(problem, vars, tuples, true, false);
+    createExtension(vars, tuples, true, false);
 }
 
 void CosocoCallbacks::buildConstraintElement(string id, vector<int> &list, int startIndex, XVariable *index, RankType rank,
@@ -1423,7 +1519,7 @@ void CosocoCallbacks::buildConstraintElement(string id, vector<int> &list, int s
             values.push(idv);
     }
 
-    FactoryConstraints::createConstraintUnary(problem, x, values, true);
+    problem->addConstraint(new Unary(x, values, true));
 }
 
 
@@ -1447,8 +1543,7 @@ void CosocoCallbacks::buildConstraintElement(string id, vector<vector<XVariable 
             m2.last().push(problem->mapping[matrix[i][j]->id]);
         }
     }
-    FactoryConstraints::createConstraintElementMatrix(problem, m2, problem->mapping[rowIndex->id], problem->mapping[colIndex->id],
-                                                      value);
+    problem->addConstraint(new ElementMatrixConstant(m2, problem->mapping[rowIndex->id], problem->mapping[colIndex->id], value));
 }
 
 void CosocoCallbacks::buildConstraintElement(string id, vector<vector<XVariable *>> &matrix, int startRowIndex,
@@ -1461,15 +1556,15 @@ void CosocoCallbacks::buildConstraintElement(string id, vector<vector<XVariable 
         }
     }
 
-    FactoryConstraints::createConstraintElementMatrix(problem, m2, problem->mapping[rowIndex->id], problem->mapping[colIndex->id],
-                                                      problem->mapping[value->id]);
+    problem->addConstraint(new ElementMatrixVariable(m2, problem->mapping[rowIndex->id], problem->mapping[colIndex->id],
+                                                     problem->mapping[value->id]));
 }
 
 void CosocoCallbacks::buildConstraintChannel(string id, vector<XVariable *> &list, int startIndex) {
     if(startIndex != 0)
         throw runtime_error("Channel is not implemented with index != 0");
     toMyVariables(list);
-    FactoryConstraints::createConstraintChannel(problem, vars, 0);
+    createChannel(vars, 0);
     // buildConstraintAlldifferent(id, list);
     for(int i = 0; i < vars.size(); i++) {
         if(vars[i]->minimum() < 0) {
@@ -1489,7 +1584,7 @@ void CosocoCallbacks::buildConstraintChannel(string id, vector<XVariable *> &lis
     vec<Variable *> Y;
     toMyVariables(list1, X);
     toMyVariables(list2, Y);
-    FactoryConstraints::createContraintChannelXY(problem, X, Y, startIndex1, startIndex2);
+    createChannelXY(X, Y, startIndex1, startIndex2);
     if(list1.size() == list2.size()) {
         buildConstraintAlldifferent(id, list1);
         buildConstraintAlldifferent(id, list2);
@@ -1544,7 +1639,7 @@ void CosocoCallbacks::buildConstraintNoOverlap(string id, vector<XVariable *> &o
             buildVariableInteger(auxVar, 0, 3);
             Variable *aux = problem->mapping[auxVar];
 
-            FactoryConstraints::createConstraintDisjunctive(problem, vars[i], vars[j], lengths[i], lengths[j], aux);
+            problem->addConstraint(new Disjunctive(vars[i], vars[j], lengths[i], lengths[j], aux));
         }
 }
 
@@ -1563,7 +1658,7 @@ void CosocoCallbacks::buildConstraintNoOverlap(string id, vector<XVariable *> &o
                              xj->_name + "),le(add(" + xj->_name + "," + wj->_name + ")," + xi->_name + "))";
                 manageIntension->intension(id, new Tree(tmp));
             } else {
-                FactoryConstraints::createConstraintDisjunctiveVars(problem, xi, xj, wi, wj);
+                problem->addConstraint(new DisjunctiveVars(xi, xj, wi, wj));
             }
         }
 }
@@ -1624,7 +1719,7 @@ void CosocoCallbacks::buildConstraintNoOverlap(string id, vector<vector<XVariabl
             Variable *hj  = problem->mapping[lengths[j][1]->id];
 
 
-            FactoryConstraints::createConstraintDisjunctive2DVar(problem, xi, xj, yi, yj, wi, wj, hi, hj, aux);
+            problem->addConstraint(new Disjunctive2DVar(xi, xj, yi, yj, wi, wj, hi, hj, aux));
         }
     }
 }
@@ -1649,7 +1744,7 @@ void CosocoCallbacks::buildConstraintNoOverlap(string id, vector<vector<XVariabl
             X.push(problem->mapping[origins[i][0]->id]);
             Y.push(problem->mapping[origins[i][1]->id]);
         }
-        FactoryConstraints::createConstraintNoOverlap(problem, X, w, Y, h);
+        problem->addConstraint(new NoOverlap(X, w, Y, h));
     }
     for(unsigned int i = 0; i < origins.size(); i++) {
         for(unsigned int j = i + 1; j < origins.size(); j++) {
@@ -1667,8 +1762,8 @@ void CosocoCallbacks::buildConstraintNoOverlap(string id, vector<vector<XVariabl
             string auxVar = "__av" + std::to_string(auxiliaryIdx++) + "__";
             buildVariableInteger(auxVar, 0, 3);
             Variable *aux = problem->mapping[auxVar];
-            FactoryConstraints::createConstraintDisjunctive2D(problem, x1, x2, y1, y2, lengths[i][0], lengths[j][0],
-                                                              lengths[i][1], lengths[j][1], aux);
+            problem->addConstraint(
+                new Disjunctive2D(x1, x2, y1, y2, lengths[i][0], lengths[j][0], lengths[i][1], lengths[j][1], aux));
         }
     }
     // Add redundant constraint
@@ -1698,8 +1793,6 @@ void CosocoCallbacks::buildConstraintNoOverlap(string id, vector<vector<XVariabl
     buildConstraintCumulative(id, ox, lx, ly, xc);
     xc.val = maxX - minX;
     buildConstraintCumulative(id, oy, ly, lx, xc);
-    // FactoryConstraints::createConstraintCumulative(problem, ox, lx, ly, maxY - minY);
-    // FactoryConstraints::createConstraintCumulative(problem, oy, ly, lx, maxX - minX);
 
     return;
 
@@ -1730,7 +1823,7 @@ void CosocoCallbacks::buildConstraintNoOverlap(string id, vector<vector<XVariabl
         lengths.back().push_back(varLengths[i]);
         string auxVar = "__av" + std::to_string(auxiliaryIdx++) + "__";
         buildVariableInteger(auxVar, intLengths[i], intLengths[i]);
-        lengths.back().push_back(new XVariable(auxVar, NULL));
+        lengths.back().push_back(new XVariable(auxVar, nullptr));
     }
     buildConstraintNoOverlap(id, origins, lengths, zeroIgnored);
 }
@@ -1745,9 +1838,9 @@ void CosocoCallbacks::buildConstraintCumulative(string id, vector<XVariable *> &
     vals.copyTo(h);
     toMyVariables(origins, vars);
     if(xc.operandType == VARIABLE)
-        FactoryConstraints::createConstraintCumulative(problem, vars, l, h, problem->mapping[xc.var]);
+        problem->addConstraint(new CumulativeVariablesC(vars, l, h, problem->mapping[xc.var]));
     else
-        FactoryConstraints::createConstraintCumulative(problem, vars, l, h, xc.val);
+        problem->addConstraint(new Cumulative(vars, vars, l, h, xc.val));
 }
 
 
@@ -1762,9 +1855,9 @@ void CosocoCallbacks::buildConstraintCumulative(string id, vector<XVariable *> &
     toMyVariables(varHeights, myvarHeights);
     toMyVariables(origins, vars);
     if(xc.operandType == VARIABLE)
-        FactoryConstraints::createConstraintCumulativeHeightVariableLV(problem, vars, l, myvarHeights, problem->mapping[xc.var]);
+        problem->addConstraint(new CumulativeVariablesHLimitV(vars, l, myvarHeights, problem->mapping[xc.var]));
     else
-        FactoryConstraints::createConstraintCumulativeHeightVariable(problem, vars, l, myvarHeights, xc.val);
+        problem->addConstraint(new CumulativeVariablesH(vars, l, myvarHeights, xc.val));
 }
 
 
@@ -1781,7 +1874,7 @@ void CosocoCallbacks::buildConstraintCumulative(string id, vector<XVariable *> &
     if(xc.operandType == VARIABLE) {
         throw std::runtime_error("Cumulative with variable lenghts and condition variable is not yet implemented");
     } else
-        FactoryConstraints::createConstraintCumulativeWidthVariables(problem, vars, myvarwidths, heights, xc.val);
+        problem->addConstraint(new CumulativeVariablesW(vars, myvarwidths, heights, xc.val));
 }
 
 
@@ -1794,10 +1887,9 @@ void CosocoCallbacks::buildConstraintCumulative(string id, vector<XVariable *> &
     toMyVariables(varheights, myvarheights);
     toMyVariables(origins, vars);
     if(xc.operandType == VARIABLE) {
-        FactoryConstraints::createConstraintCumulativeHeightAndWidthAndConditionVariables(problem, vars, myvarwidths,
-                                                                                          myvarheights, problem->mapping[xc.var]);
+        problem->addConstraint(new CumulativeVariablesHWC(vars, myvarwidths, myvarheights, problem->mapping[xc.var]));
     } else
-        FactoryConstraints::createConstraintCumulativeHeightAndWidthVariables(problem, vars, myvarwidths, myvarheights, xc.val);
+        problem->addConstraint(new CumulativeVariablesHW(vars, myvarwidths, myvarheights, xc.val));
 }
 
 
@@ -1818,7 +1910,7 @@ void CosocoCallbacks::buildConstraintBinPacking(string id, vector<XVariable *> &
     vec<int> limits;
 
     limits.growTo(vars[0]->domain.maxSize(), cond.val - (cond.op == LT ? 1 : 0));
-    FactoryConstraints::createConstraintBinPacking(problem, vars, s, limits);
+    problem->addConstraint(new BinPacking(vars, s, limits));
 }
 
 
@@ -1841,9 +1933,9 @@ void CosocoCallbacks::buildConstraintBinPacking(string id, vector<XVariable *> &
             buildVariableInteger(auxVar, cap, cap);
             loads.push(problem->variables.last());
         }
-        FactoryConstraints::createConstraintBinPacking(problem, vars, s, loads);
+        problem->addConstraint(new BinPackingLoad(vars, s, loads));
     } else
-        FactoryConstraints::createConstraintBinPacking(problem, vars, s, c);
+        problem->addConstraint(new BinPacking(vars, s, c));
 }
 
 void CosocoCallbacks::buildConstraintBinPacking(string id, vector<XVariable *> &list, vector<int> &sizes,
@@ -1856,7 +1948,7 @@ void CosocoCallbacks::buildConstraintBinPacking(string id, vector<XVariable *> &
     vec<Variable *> loads;
     toMyVariables(capacities, loads);
     if(load) {
-        FactoryConstraints::createConstraintBinPacking(problem, vars, s, loads);
+        problem->addConstraint(new BinPackingLoad(vars, s, loads));
     } else {
         set<int> b;
         for(Variable *x : vars)
@@ -1888,7 +1980,7 @@ void CosocoCallbacks::buildConstraintBinPacking(string id, vector<XVariable *> &
     toMyVariables(list, vars);
     vec<Variable *> loads;
     for(XCondition &xc : conditions) loads.push(problem->mapping[xc.var]);
-    FactoryConstraints::createConstraintBinPacking(problem, vars, s, loads);
+    problem->addConstraint(new BinPackingLoad(vars, s, loads));
 }
 
 //--------------------------------------------------------------------------------------
@@ -1901,14 +1993,14 @@ void CosocoCallbacks::buildConstraintInstantiation(string id, vector<XVariable *
         if(values[i] == STAR)
             continue;
         value.push(values[i]);
-        FactoryConstraints::createConstraintUnary(problem, problem->mapping[list[i]->id], value, true);
+        problem->addConstraint(new Unary(problem->mapping[list[i]->id], value, true));
     }
 }
 
 
 void CosocoCallbacks::buildConstraintPrecedence(string id, vector<XVariable *> &list, vector<int> values, bool covered) {
     toMyVariables(list);
-    FactoryConstraints::createConstraintPrecedence(problem, vars, vector2vec(values), covered);
+    problem->addConstraint(new Precedence(vars, vector2vec(values), covered));
 }
 
 void CosocoCallbacks::buildConstraintPrecedence(string id, vector<XVariable *> &list, bool covered) {
@@ -1919,7 +2011,7 @@ void CosocoCallbacks::buildConstraintPrecedence(string id, vector<XVariable *> &
     }
     vec<int> tmp;
     for(int v : values) tmp.push(v);
-    FactoryConstraints::createConstraintPrecedence(problem, vars, tmp, covered);
+    problem->addConstraint(new Precedence(vars, tmp, covered));
 }
 
 void CosocoCallbacks::buildConstraintKnapsack(string id, vector<XVariable *> &list, vector<int> &weights, vector<int> &profits,
@@ -1957,7 +2049,7 @@ void CosocoCallbacks::buildConstraintFlow(string id, vector<XVariable *> &list, 
         vec<int> coeffs;
         coeffs.growTo(succs[i].size(), 1);
         for(int j = 0; j < preds[i].size(); j++) coeffs.push(-1);
-        FactoryConstraints::createConstraintSum(problem, tmp, coeffs, balance[i], EQ);
+        createSum(tmp, coeffs, balance[i], EQ);
     }
     buildConstraintSum(id, list, weights, xc);
 }
@@ -1989,7 +2081,7 @@ void CosocoCallbacks::buildObjectiveMaximizeExpression(string expr) {
 }
 
 void CosocoCallbacks::buildObjectiveMinimizeVariable(XVariable *x) {
-    FactoryConstraints::createConstraintUnaryLE(problem, problem->mapping[x->id], 0);
+    problem->addConstraint(new LEUnary(problem->mapping[x->id], 0));
     auto *po = dynamic_cast<OptimizationProblem *>(problem);
     po->type = OptimisationType::Minimize;
     auto *oc = dynamic_cast<ObjectiveConstraint *>(problem->constraints.last());
@@ -1997,7 +2089,7 @@ void CosocoCallbacks::buildObjectiveMinimizeVariable(XVariable *x) {
 }
 
 void CosocoCallbacks::buildObjectiveMaximizeVariable(XVariable *x) {
-    FactoryConstraints::createConstraintUnaryGE(problem, problem->mapping[x->id], 0);
+    problem->addConstraint(new GEUnary(problem->mapping[x->id], 0));
     auto *po = dynamic_cast<OptimizationProblem *>(problem);
     po->type = OptimisationType::Maximize;
     auto *oc = dynamic_cast<ObjectiveConstraint *>(problem->constraints.last());
@@ -2019,7 +2111,7 @@ void CosocoCallbacks::buildObjectiveMinimize(ExpressionObjective type, vector<XV
         if(sumboolean) {
             auto *po = dynamic_cast<OptimizationProblem *>(problem);
             po->type = Minimize;
-            FactoryConstraints::createConstraintSumBooleanLE(problem, vars, INT_MAX);
+            problem->addConstraint(new SumBooleanLE(vars, INT_MAX));
             auto *oc = dynamic_cast<ObjectiveConstraint *>(problem->constraints.last());
             po->addObjectiveUB(oc, true);
             return;
@@ -2044,7 +2136,7 @@ void CosocoCallbacks::buildObjectiveMaximize(ExpressionObjective type, vector<XV
         if(sumboolean) {
             auto *po = dynamic_cast<OptimizationProblem *>(problem);
             po->type = Maximize;
-            FactoryConstraints::createConstraintSumBooleanGE(problem, vars, INT_MIN);
+            problem->addConstraint(new SumBooleanGE(vars, INT_MIN));
             auto *oc = dynamic_cast<ObjectiveConstraint *>(problem->constraints.last());
             po->addObjectiveLB(oc, true);
             return;
@@ -2070,7 +2162,7 @@ void CosocoCallbacks::buildObjectiveMinimize(ExpressionObjective type, vec<Varia
             po->type           = OptimisationType::Maximize;
             invertOptimization = true;
 
-            FactoryConstraints::createConstraintSum(problem, variables, vector2vec(origcoeffs), INT_MAX, LE);
+            createSum(variables, vector2vec(origcoeffs), INT_MAX, LE);
             auto *oc = dynamic_cast<ObjectiveConstraint *>(problem->constraints.last());
             po->addObjectiveLB(oc, true);
             break;
@@ -2079,19 +2171,19 @@ void CosocoCallbacks::buildObjectiveMinimize(ExpressionObjective type, vec<Varia
             throw runtime_error("Objective product not yet supported");
             break;
         case MINIMUM_O: {
-            FactoryConstraints::createConstraintMinimumLE(problem, variables, INT_MAX);
+            problem->addConstraint(new MinimumConstantLE(variables, INT_MAX));
             auto *oc = dynamic_cast<ObjectiveConstraint *>(problem->constraints.last());
             po->addObjectiveUB(oc, true);
             break;
         }
         case MAXIMUM_O: {
-            FactoryConstraints::createConstraintMaximumLE(problem, variables, INT_MAX);
+            problem->addConstraint(new MaximumConstantLE(variables, INT_MAX));
             auto *oc = dynamic_cast<ObjectiveConstraint *>(problem->constraints.last());
             po->addObjectiveUB(oc, true);
             break;
         }
         case NVALUES_O: {
-            FactoryConstraints::createConstraintNValuesLE(problem, variables, variables.size() + 1);
+            problem->addConstraint(new NValuesLEK(variables, variables.size()) + 1);
             auto *oc = dynamic_cast<ObjectiveConstraint *>(problem->constraints.last());
             po->addObjectiveUB(oc, true);
             break;
@@ -2118,7 +2210,7 @@ void CosocoCallbacks::buildObjectiveMinimize(ExpressionObjective type, vector<XV
         if(sumboolean) {
             auto *po = dynamic_cast<OptimizationProblem *>(problem);
             po->type = Minimize;
-            FactoryConstraints::createConstraintSumBooleanLE(problem, vars, INT_MAX);
+            problem->addConstraint(new SumBooleanLE(vars, INT_MAX));
             auto *oc = dynamic_cast<ObjectiveConstraint *>(problem->constraints.last());
             po->addObjectiveUB(oc, true);
             return;
@@ -2137,17 +2229,17 @@ void CosocoCallbacks::buildObjectiveMaximize(ExpressionObjective type, vec<Varia
         case EXPRESSION_O:
             break;   // useless, want to discard warning
         case SUM_O: {
-            FactoryConstraints::createConstraintSum(problem, variables, vector2vec(origcoeffs), INT_MIN, GE);
+            createSum(variables, vector2vec(origcoeffs), INT_MIN, GE);
             break;
         }
         case PRODUCT_O:
             throw runtime_error("Objective product not yet supported");
             break;
         case MINIMUM_O:
-            FactoryConstraints::createConstraintMinimumGE(problem, variables, INT_MIN);
+            problem->addConstraint(new MinimumConstantGE(variables, INT_MIN));
             break;
         case MAXIMUM_O:
-            FactoryConstraints::createConstraintMaximumGE(problem, variables, INT_MIN);
+            problem->addConstraint(new MaximumConstantGE(variables, INT_MIN));
             break;
         case NVALUES_O:
             throw runtime_error("Objective expression not yet supported");
@@ -2177,7 +2269,7 @@ void CosocoCallbacks::buildObjectiveMaximize(ExpressionObjective type, vector<XV
         if(sumboolean) {
             auto *po = dynamic_cast<OptimizationProblem *>(problem);
             po->type = Maximize;
-            FactoryConstraints::createConstraintSumBooleanGE(problem, vars, INT_MIN);
+            problem->addConstraint(new SumBooleanGE(vars, INT_MIN));
             auto *oc = dynamic_cast<ObjectiveConstraint *>(problem->constraints.last());
             po->addObjectiveLB(oc, true);
             return;
@@ -2249,7 +2341,7 @@ void CosocoCallbacks::buildObjectiveMinimize(ExpressionObjective type, vector<Tr
             vec<Cosoco::BasicNode *> nodes;
             vec<Variable *>          vars;
             createArrays(parameters, vars, nodes);
-            FactoryConstraints::createConstraintSumGen(problem, vars, nodes, INT_MAX, LE);
+            problem->addConstraint(new SumBooleanGenLE(nodes, vars, INT_MAX));
             auto *po = dynamic_cast<OptimizationProblem *>(problem);
             po->type = Minimize;
             auto *oc = dynamic_cast<ObjectiveConstraint *>(problem->constraints.last());
@@ -2281,7 +2373,7 @@ void CosocoCallbacks::buildObjectiveMaximize(ExpressionObjective type, vector<Tr
             vec<Cosoco::BasicNode *> nodes;
             vec<Variable *>          vars;
             createArrays(parameters, vars, nodes);
-            FactoryConstraints::createConstraintSumGen(problem, vars, nodes, INT_MIN, GE);
+            problem->addConstraint(new SumBooleanGenGE(nodes, vars, INT_MIN));
             auto *po = dynamic_cast<OptimizationProblem *>(problem);
             po->type = Maximize;
             auto *oc = dynamic_cast<ObjectiveConstraint *>(problem->constraints.last());
@@ -2320,7 +2412,6 @@ void CosocoCallbacks::buildObjectiveMinimize(ExpressionObjective type, vector<XV
             xc.val         = INT_MIN;
             buildConstraintSum("objective", trees, c, xc);
             auto *oc = dynamic_cast<ObjectiveConstraint *>(problem->constraints.last());
-            std::cout << problem->constraints.last()->type << std::endl;
             po->addObjectiveLB(oc, true);
             break;
         }
@@ -2376,3 +2467,449 @@ void CosocoCallbacks::buildObjectiveMaximize(ExpressionObjective type, vector<Tr
     exit(1);
 }
 void CosocoCallbacks::buildAnnotationDecision(vector<XVariable *> &list) { toMyVariables(list, decisionVariables); }
+
+//--------------------------------------------------------------------------------------
+// Helper methods (replaces FactoryConstraints for complex cases)
+//--------------------------------------------------------------------------------------
+
+Constraint *CosocoCallbacks::newExtensionConstraint(vec<Variable *> &vars, vec<vec<int>> &tuples, bool isSupport, bool hasStar) {
+    Extension *ctr = nullptr;
+
+    if(tuples.size() == 1 && isSupport == false) {
+        problem->addConstraint(new NoGood(vars, tuples[0]));
+        return nullptr;
+    }
+    if(vars.size() == 2) {
+        int max_size = vars[0]->size() > vars[1]->size() ? vars[0]->size() : vars[1]->size();
+        if(isSupport && max_size > options::intConstants["large_bin_extension"])
+            ctr = new BinaryExtensionSupport(isSupport, vars[0], vars[1]);
+        else
+            ctr = new BinaryExtension(isSupport, vars[0], vars[1]);
+    } else {
+        if(isSupport) {
+            if(tuples.size() < options::intConstants["smallNbTuples"])
+                ctr = new STR0(vars, tuples.size());
+            else {
+                if(hasStar == false && Variable::sumDomainSize(vars) < options::intOptions["ct"].value)
+                    ctr = new CompactTable(vars, tuples.size());
+                else
+                    ctr = new ShortSTR2(vars, tuples.size());
+            }
+        } else {
+            assert(hasStar == false);
+            ctr = new STRNeg(vars, tuples.size());
+        }
+    }
+    for(auto &tuple : tuples) ctr->addTuple(tuple);
+    ctr->hasStar = hasStar;
+    return ctr;
+}
+
+void CosocoCallbacks::createExtension(vec<Variable *> &vars, vec<vec<int>> &tuples, bool isSupport, bool hasStar) {
+    Constraint *c = newExtensionConstraint(vars, tuples, isSupport, hasStar);
+    if(c == nullptr)
+        return;
+    problem->addConstraint(c);
+}
+
+void CosocoCallbacks::createExtensionAs(vec<Variable *> &vars, Constraint *c) {
+    Extension *ctr            = nullptr;
+    auto      *sameConstraint = (Extension *)c;
+    assert(sameConstraint->scope.size() == vars.size());
+    problem->nbExtensionsSharded++;
+    if(vars.size() == 1) {
+        problem->addConstraint(new Unary(vars[0], ((Unary *)problem->constraints.last())->values,
+                                         ((Unary *)problem->constraints.last())->areSupports));
+        return;
+    }
+    auto *noGood = dynamic_cast<NoGood *>(c);
+    if(noGood != nullptr) {
+        problem->addConstraint(new NoGood(vars, noGood->tuple));
+        return;
+    }
+    if(vars.size() == 2) {
+        int max_size = vars[0]->size() > vars[1]->size() ? vars[0]->size() : vars[1]->size();
+        if(sameConstraint->isSupport && max_size > options::intConstants["large_bin_extension"])
+            ctr = new BinaryExtensionSupport(sameConstraint->isSupport, vars[0], vars[1],
+                                             dynamic_cast<BinaryExtensionSupport *>(sameConstraint));
+        else
+            ctr = new BinaryExtension(sameConstraint->isSupport, vars[0], vars[1], (BinaryExtension *)sameConstraint);
+    }
+    if(vars.size() > 2) {
+        if(sameConstraint->isSupport) {
+            if(static_cast<int>(sameConstraint->nbTuples()) < options::intConstants["smallNbTuples"])
+                ctr = new STR0(vars, sameConstraint->tuples);
+            else {
+                if(sameConstraint->hasStar == false && Variable::maxDomainSize(vars) < options::intOptions["ct"].value)
+                    ctr = new CompactTable(vars, sameConstraint->tuples);
+                else
+                    ctr = new ShortSTR2(vars, sameConstraint->tuples);
+            }
+        } else
+            ctr = new STRNeg(vars, sameConstraint->tuples);
+    }
+    ctr->hasStar = sameConstraint->hasStar;
+    problem->addConstraint(ctr);
+}
+
+void CosocoCallbacks::createAllDiff(vec<Variable *> &vars) {
+    if(vars.size() == 2) {
+        problem->addConstraint(new DiffXY(vars[0], vars[1]));
+        return;
+    }
+    int nb = 0;
+    for(Variable *x : vars)
+        if(x->size() > 2 * vars.size())
+            nb++;
+    if(nb * 4 > 3 * vars.size()) {
+        problem->addConstraint(new AllDifferentWeak(vars));
+        return;
+    }
+    problem->addConstraint(new AllDifferentAC(vars));
+}
+
+void CosocoCallbacks::createAllEqual(vec<Variable *> &vars) {
+    for(int i = 0; i < vars.size() - 1; i++) {
+        if(vars[i] == vars[i + 1])
+            continue;
+        problem->addConstraint(new Cosoco::EQ(vars[i], vars[i + 1]));
+    }
+}
+
+void CosocoCallbacks::createSumSimple(vec<Variable *> &vars, long l, OrderType order) {
+    int multiple = false;
+    for(int i = 0; i < vars.size(); i++)
+        for(int j = i + 1; j < vars.size(); j++)
+            if(vars[i]->idx == vars[j]->idx) {
+                multiple = true;
+                break;
+            }
+    if(multiple) {
+        vec<int> coeffs;
+        coeffs.growTo(vars.size(), 1);
+        return createSum(vars, coeffs, l, order);
+    }
+    if(order == LT) {
+        order = LE;
+        l--;
+    }
+    if(order == GT) {
+        order = GE;
+        l++;
+    }
+    if(order == LE)
+        problem->addConstraint(new SumSimpleLE(vars, l));
+    if(order == GE)
+        problem->addConstraint(new SumSimpleGE(vars, l));
+    if(order == OrderType::EQ)
+        problem->addConstraint(new SumSimpleEQ(vars, l));
+}
+
+void CosocoCallbacks::createSum(vec<Variable *> &vars, vec<int> &coeffs, long l, OrderType order) {
+    Sum *ctr = nullptr;
+    if(vars.size() == 3 && l == 0 && order == OrderType::EQ) {
+        if(coeffs[0] == 1 && coeffs[1] == 1 && coeffs[2] == -1) {
+            problem->addConstraint(new Add3(vars[0], vars[1], vars[2]));
+            return;
+        }
+        if(coeffs[0] == 1 && coeffs[1] == -1 && coeffs[2] == 1) {
+            problem->addConstraint(new Add3(vars[0], vars[2], vars[1]));
+            return;
+        }
+        if(coeffs[0] == -1 && coeffs[1] == 1 && coeffs[2] == 1) {
+            problem->addConstraint(new Add3(vars[2], vars[1], vars[0]));
+            return;
+        }
+    }
+    if(order == LE || order == LT) {
+        for(int i = 0; i < coeffs.size(); i++) coeffs[i] = -coeffs[i];
+        l = -l;
+    }
+    vec<Variable *> vars2;
+    vec<int>        coefs2;
+    for(int i = 0; i < vars.size(); i++) {
+        int pos = vars2.containsRank(vars[i]);
+        if(pos == -1) {
+            vars2.push(vars[i]);
+            coefs2.push(coeffs[i]);
+        } else
+            coefs2[pos] += coeffs[i];
+    }
+    vars2.copyTo(vars);
+    coefs2.copyTo(coeffs);
+    for(int i = 0; i < vars.size(); i++) {
+        int pos = i;
+        for(int j = i + 1; j < vars.size(); j++)
+            if(coeffs[j] < coeffs[pos])
+                pos = j;
+        int tmp     = coeffs[i];
+        coeffs[i]   = coeffs[pos];
+        coeffs[pos] = tmp;
+        Variable *x = vars[i];
+        vars[i]     = vars[pos];
+        vars[pos]   = x;
+    }
+    int i = 0, j = 0;
+    for(; i < coeffs.size(); i++)
+        if(coeffs[i] != 0) {
+            coeffs[j] = coeffs[i];
+            vars[j++] = vars[i];
+        }
+    coeffs.shrink(i - j);
+    vars.shrink(i - j);
+    switch(order) {
+        case OrderType::LE:
+            ctr = new SumWeightedGE(vars, coeffs, l);
+            break;
+        case OrderType::LT:
+            ctr = new SumWeightedGE(vars, coeffs, l + 1);
+            break;
+        case OrderType::GE:
+            ctr = new SumWeightedGE(vars, coeffs, l);
+            break;
+        case OrderType::GT:
+            ctr = new SumWeightedGE(vars, coeffs, l + 1);
+            break;
+        case OrderType::IN:
+            throw runtime_error("This is forbidden to construct a sum with IN operator");
+        case OrderType::EQ:
+            ctr = new SumWeightedEQ(vars, coeffs, l);
+            break;
+        case OrderType::NE:
+            ctr = new SumNE(vars, coeffs, l);
+            break;
+        case NOTIN:
+            break;
+    }
+    assert(ctr != nullptr);
+    problem->addConstraint(ctr);
+}
+
+void CosocoCallbacks::createReification(Variable *x, Variable *y, Variable *z, ExpressionType op) {
+    assert(x != y && x != z && y != z);
+    if(op == OLE) {
+        problem->addConstraint(new ReifLE(x, y, z));
+        return;
+    }
+    if(op == OLT) {
+        problem->addConstraint(new ReifLT(x, y, z));
+        return;
+    }
+    if(op == OEQ) {
+        problem->addConstraint(new ReifEQ(x, y, z));
+        return;
+    }
+    if(op == ONE) {
+        problem->addConstraint(new ReifNE(x, y, z));
+        return;
+    }
+    assert(false);
+}
+
+void CosocoCallbacks::createMult(Variable *x, Variable *y, Variable *z) {
+    vec<Variable *> scp;
+    if(x == y) {
+        scp.push(x);
+        scp.push(z);
+        vec<vec<int>> tuples;
+        for(int idv : x->domain) {
+            int v = x->domain.toVal(idv);
+            if(z->containsValue(v * v)) {
+                tuples.push();
+                tuples.last().push(idv);
+                tuples.last().push(z->domain.toIdv(v * v));
+            }
+        }
+        createExtension(scp, tuples, true);
+        return;
+    }
+    if(x == z) {
+        printf("TODO : y = 1 in mult");
+        exit(1);
+    }
+    if(y == z) {
+        printf("TODO : x = 1 in mult");
+        exit(1);
+    }
+    scp.push(x);
+    scp.push(y);
+    scp.push(z);
+    vec<vec<int>> tuples;
+    for(int idv : x->domain) {
+        int v = x->domain.toVal(idv);
+        for(int idvy : y->domain) {
+            int v2 = y->domain.toVal(idvy);
+            if(z->containsValue(v * v2)) {
+                tuples.push();
+                tuples.last().push(idv);
+                tuples.last().push(idvy);
+                tuples.last().push(z->domain.toIdv(v * v2));
+            }
+        }
+    }
+    createExtension(scp, tuples, true);
+}
+
+void CosocoCallbacks::createMinimumVariableEQ(vec<Variable *> &vars, Variable *value) {
+    if(vars.contains(value)) {
+        for(Variable *x : vars)
+            if(x != value)
+                problem->addConstraint(new Le(value, x, 0));
+    } else
+        problem->addConstraint(new MinimumVariableEQ(vars, value));
+}
+
+void CosocoCallbacks::createMaximumVariableEQ(vec<Variable *> &vars, Variable *value) {
+    if(vars.contains(value)) {
+        for(Variable *x : vars)
+            if(x != value)
+                problem->addConstraint(new Le(x, value, 0));
+    } else
+        problem->addConstraint(new MaximumVariableEQ(vars, value));
+}
+
+void CosocoCallbacks::createAllDiffExcept(vec<Variable *> &vars, vector<int> &except) {
+    for(int i = 0; i < vars.size(); i++) {
+        Variable *x1 = vars[i];
+        for(int j = 0; j < i; j++) {
+            Variable     *x2 = vars[j];
+            vec<vec<int>> tuples;
+            for(int idv1 : x1->domain) {
+                int v1 = x1->domain.toVal(idv1);
+                if(std::find(except.begin(), except.end(), v1) != except.end())
+                    continue;
+                for(int idv2 : x2->domain) {
+                    int v2 = x2->domain.toVal(idv2);
+                    if(std::find(except.begin(), except.end(), v2) != except.end())
+                        continue;
+                    if(v1 == v2) {
+                        tuples.push();
+                        vec<int> &t = tuples.last();
+                        t.push(idv1);
+                        t.push(idv2);
+                    }
+                }
+            }
+            vec<Variable *> varsInConstraint;
+            varsInConstraint.push(x1);
+            varsInConstraint.push(x2);
+            createExtension(varsInConstraint, tuples, false, false);
+        }
+    }
+}
+
+void CosocoCallbacks::createChannel(vec<Variable *> &vars, int index) {
+    assert(index == 0);
+    createAllDiff(vars);
+    for(int i = 0; i < vars.size(); i++) problem->addConstraint(new ElementConstant(vars, vars[i], i, 0 == 1));
+}
+
+void CosocoCallbacks::createChannelXY(vec<Variable *> &X, vec<Variable *> &Y, int startX, int startY) {
+    for(int i = 0; i < X.size(); i++) problem->addConstraint(new ElementConstant(Y, X[i], i + startX, startY == 1));
+}
+
+void CosocoCallbacks::createLex(vec<Variable *> &vars1, vec<Variable *> &vars2, OrderType op) {
+    if(op == OrderType::LE)
+        problem->addConstraint(new Lexicographic(vars1, vars2, false));
+    if(op == OrderType::LT)
+        problem->addConstraint(new Lexicographic(vars1, vars2, true));
+    if(op == OrderType::GE)
+        problem->addConstraint(new Lexicographic(vars2, vars1, false));
+    if(op == OrderType::GT)
+        problem->addConstraint(new Lexicographic(vars2, vars1, true));
+}
+
+void CosocoCallbacks::createOrdered(vec<Variable *> &vars, vector<int> &lengths, OrderType op) {
+    for(int i = 0; i < vars.size() - 1; i++) {
+        int k = lengths.size() == 0 ? 0 : lengths[i];
+        if(op == OrderType::LE)
+            problem->addConstraint(new Le(vars[i], vars[i + 1], k));
+        if(op == OrderType::LT)
+            problem->addConstraint(new Lt(vars[i], vars[i + 1], k));
+        if(op == OrderType::GE)
+            problem->addConstraint(new Le(vars[i + 1], vars[i], -k));
+        if(op == OrderType::GT)
+            problem->addConstraint(new Lt(vars[i + 1], vars[i], -k));
+    }
+}
+
+void CosocoCallbacks::createOrderedVars(vec<Variable *> &vars, vec<Variable *> &lengths, OrderType op) {
+    for(int i = 0; i < vars.size() - 1; i++) {
+        vec<int> coeffs;
+        coeffs.push(1);
+        coeffs.push(1);
+        coeffs.push(-1);
+        vec<Variable *> tmp;
+        tmp.push(vars[i]);
+        tmp.push(lengths[i]);
+        tmp.push(vars[i + 1]);
+        createSum(tmp, coeffs, 0, op);
+    }
+}
+
+void CosocoCallbacks::createCardinality(vec<Variable *> &vars, vec<int> &values, vec<Occurs> &occurs) {
+    if(occurs.size() != values.size())
+        throw std::logic_error("Cardinality: Occurs and values must have the same size");
+    if(occurs[0].type == OCCURS_INTEGER && vars.size() > 1000) {
+        vec<int> occs;
+        for(Occurs &o : occurs) occs.push(o.value);
+        problem->addConstraint(new CardinalityWeak(vars, values, occs));
+        return;
+    }
+    for(int i = 0; i < occurs.size(); i++) {
+        if(occurs[i].type == OCCURS_INTEGER)
+            problem->addConstraint(new ExactlyK(vars, occurs[i].value, values[i]));
+        if(occurs[i].type == OCCURS_INTERVAL) {
+            if(occurs[i].min > 0)
+                problem->addConstraint(new AtLeastK(vars, occurs[i].min, values[i]));
+            problem->addConstraint(new AtMostK(vars, occurs[i].max, values[i]));
+        }
+        if(occurs[i].type == OCCURS_VARIABLE)
+            problem->addConstraint(new ExactlyKVariable(vars, occurs[i].x, values[i]));
+    }
+}
+
+void CosocoCallbacks::createDistinctVectors(vec<Variable *> &list1, vec<Variable *> &list2) {
+    vec<Variable *> scope;
+    vec<int>        position;
+    position.growTo(problem->nbVariables(), -1);
+    for(Variable *x : list1) {
+        if(position[x->idx] == -1) {
+            scope.push(x);
+            position[x->idx] = scope.size() - 1;
+        }
+    }
+    for(Variable *x : list2) {
+        if(position[x->idx] == -1) {
+            scope.push(x);
+            position[x->idx] = scope.size() - 1;
+        }
+    }
+    vec<vec<int>> tuples;
+    for(int i = 0; i < list1.size(); i++) {
+        Variable *x = list1[i], *y = list2[i];
+        if(x == y)
+            continue;
+        for(int idv1 : x->domain) {
+            for(int idv2 : y->domain) {
+                int v1 = x->domain.toVal(idv1), v2 = y->domain.toVal(idv2);
+                if(v1 == v2)
+                    continue;
+                tuples.push();
+                vec<int> &tp = tuples.last();
+                tp.growTo(scope.size(), STAR);
+                tp[position[x->idx]] = idv1;
+                tp[position[y->idx]] = idv2;
+            }
+        }
+    }
+    createExtension(scope, tuples, true, true);
+}
+
+void CosocoCallbacks::createSumScalarLE(vec<Variable *> &vars, vec<Variable *> &coeffs, long l) {
+    problem->addConstraint(new SumScalarLEK(vars, coeffs, l));
+}
+
+void CosocoCallbacks::createSumScalarLEVar(vec<Variable *> &vars, vec<Variable *> &coeffs, Variable *z) {
+    problem->addConstraint(new SumScalarLEVar(vars, coeffs, z));
+}

@@ -94,8 +94,8 @@ bool ExactlyKVariable::isResponsibleForConflict(int posx) { return Constraint::i
 // Construction and initialisation
 //----------------------------------------------
 
-ExactlyKVariable::ExactlyKVariable(Problem &p, vec<Variable *> &vars, Variable *kk, int val)
-    : GlobalConstraint(p, "Exactly K variable", Constraint::createScopeVec(&vars, kk)), k(kk), value(val) {
+ExactlyKVariable::ExactlyKVariable(vec<Variable *> &vars, Variable *kk, int val)
+    : GlobalConstraint("Exactly K variable", Constraint::createScopeVec(&vars, kk)), k(kk), value(val) {
     positionOfKInList = vars.firstOccurrenceOf(k);
     vars.copyTo(list);
 }

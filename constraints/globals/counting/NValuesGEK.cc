@@ -113,4 +113,4 @@ long NValuesGEK::computeScore(vec<int> &solution) { return countDistinct(solutio
 //----------------------------------------------
 
 
-NValuesGEK::NValuesGEK(Problem &p, vec<Variable *> &vars, int kk) : GlobalConstraint(p, "NValues >= k", vars), k(kk) { }
+NValuesGEK::NValuesGEK(vec<Variable *> &vars, int kk) : GlobalConstraint("NValues >= k", vars), k(kk) { }

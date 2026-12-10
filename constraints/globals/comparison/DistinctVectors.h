@@ -25,7 +25,7 @@ class DistinctVectors : public GlobalConstraint {
     void handlePossibleInferenceFor(int sentinel);
 
    public:
-    DistinctVectors(Problem &p, vec<Variable *> &XX, vec<Variable *> &YY);
+    DistinctVectors(vec<Variable *> &XX, vec<Variable *> &YY);
     void delayedConstruction(int id) override;
 
     bool isCorrectlyDefined() override;
@@ -53,7 +53,7 @@ class DistinctVectorsK : public GlobalConstraint, public ObserverDeleteDecision 
     bool areDifferent(int start1, int start2, vec<int> &tuple) const;
 
    public:
-    DistinctVectorsK(Problem &p, vec<vec<Variable *>> &XX);
+    DistinctVectorsK(vec<vec<Variable *>> &XX);
     void attachSolver(Solver *s) override;
     void delayedConstruction(int id) override;
     bool isCorrectlyDefined() override;

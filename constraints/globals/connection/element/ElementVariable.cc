@@ -134,8 +134,8 @@ bool ElementVariable::isResponsibleForConflict(int posx) {
 // Constructor and initialisation methods
 //----------------------------------------------
 
-ElementVariable::ElementVariable(Problem &p, vec<Variable *> &vars, Variable *i, Variable *r, bool one)
-    : Element(p, "Element Variable", Constraint::createScopeVec(&vars, i, r), i, one), value(r) {
+ElementVariable::ElementVariable(vec<Variable *> &vars, Variable *i, Variable *r, bool one)
+    : Element("Element Variable", Constraint::createScopeVec(&vars, i, r), i, one), value(r) {
     posIndex = vars.firstOccurrenceOf(i);
     vars.copyTo(list);
     valueSentinels.growTo(value->domain.maxSize(), -1);

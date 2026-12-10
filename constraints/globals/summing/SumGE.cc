@@ -126,7 +126,7 @@ long SumSimpleGE::computeScore(vec<int> &solution) { return sum(solution); }
 //----------------------------------------------
 
 
-SumWeightedGE::SumWeightedGE(Problem &p, vec<Variable *> &vars, vec<int> &coefs, long l) : WeightedSum(p, vars, coefs, l) {
+SumWeightedGE::SumWeightedGE(vec<Variable *> &vars, vec<int> &coefs, long l) : WeightedSum(vars, coefs, l) {
     leftmostPositiveCoefficientPosition = coefficients.size();
     for(int i = coefficients.size() - 1; i >= 0; i--) {
         if(coefficients[i] < 0)

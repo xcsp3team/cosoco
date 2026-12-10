@@ -8,7 +8,7 @@ class Binary : public Constraint {
    public:
     Variable *x, *y;
 
-    Binary(Problem &p, Variable *xx, Variable *yy) : Constraint(p, createScopeVec(xx, yy)), x(xx), y(yy) { }
+    Binary(Variable *xx, Variable *yy) : Constraint(createScopeVec(xx, yy)), x(xx), y(yy) { }
 };
 
 }   // namespace Cosoco

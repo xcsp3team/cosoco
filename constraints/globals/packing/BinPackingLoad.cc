@@ -117,8 +117,8 @@ T &as_lvalue(T &&val) {
     return val;
 }
 
-BinPackingLoad::BinPackingLoad(Problem &p, vec<Variable *> &vars, vec<int> &_sizes, vec<Variable *> &_loads)
-    : BinPacking(p, vars.extend(_loads), _sizes, as_lvalue(vec<int>(_loads.size()))) {
+BinPackingLoad::BinPackingLoad(vec<Variable *> &vars, vec<int> &_sizes, vec<Variable *> &_loads)
+    : BinPacking(vars.extend(_loads), _sizes, as_lvalue(vec<int>(_loads.size()))) {
     _loads.copyTo(loads);
     vars.shrink(_loads.size());
     assert(vars.size() + _loads.size() == scope.size());   // To be sure

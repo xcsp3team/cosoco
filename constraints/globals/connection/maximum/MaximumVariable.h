@@ -11,8 +11,8 @@ class MaximumVariable : public GlobalConstraint {
     Variable *maxVar;
 
 
-    MaximumVariable(Problem &p, vec<Variable *> &vars, Variable *v)
-        : GlobalConstraint(p, "Max variable", Constraint::createScopeVec(&vars, v)), maxVar(v) { }
+    MaximumVariable(vec<Variable *> &vars, Variable *v)
+        : GlobalConstraint("Max variable", Constraint::createScopeVec(&vars, v)), maxVar(v) { }
 };
 }   // namespace Cosoco
 

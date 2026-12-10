@@ -253,25 +253,25 @@ bool Or::filter(Variable *x) {
 // Constructor and initialisation methods
 //----------------------------------------------
 
-xEqGenOr::xEqGenOr(Problem &p, Variable *r, vec<Variable *> &vars, vec<BasicNode *> &nnodes)
-    : GlobalConstraint(p, "X = Generalized OR", Constraint::createScopeVec(&vars, r)), result(r) {
+xEqGenOr::xEqGenOr(Variable *r, vec<Variable *> &vars, vec<BasicNode *> &nnodes)
+    : GlobalConstraint("X = Generalized OR", Constraint::createScopeVec(&vars, r)), result(r) {
     nnodes.copyTo(nodes);
 }
 
 
-xEqGenAnd::xEqGenAnd(Problem &p, Variable *r, vec<Variable *> &vars, vec<BasicNode *> &nnodes)
-    : GlobalConstraint(p, "X = Generalized AND", Constraint::createScopeVec(&vars, r)), result(r) {
+xEqGenAnd::xEqGenAnd(Variable *r, vec<Variable *> &vars, vec<BasicNode *> &nnodes)
+    : GlobalConstraint("X = Generalized AND", Constraint::createScopeVec(&vars, r)), result(r) {
     nnodes.copyTo(nodes);
 }
 
-GenOr::GenOr(Problem &p, vec<Variable *> &vars, vec<BasicNode *> &nnodes)
-    : GlobalConstraint(p, "Generalized OR", Constraint::createScopeVec(&vars)) {
+GenOr::GenOr(vec<Variable *> &vars, vec<BasicNode *> &nnodes)
+    : GlobalConstraint("Generalized OR", Constraint::createScopeVec(&vars)) {
     nnodes.copyTo(nodes);
     s1 = 0;
     s2 = 1;
 }
 
-Or::Or(Problem &p, vec<Variable *> &vars) : GlobalConstraint(p, "OR", vars) {
+Or::Or(vec<Variable *> &vars) : GlobalConstraint("OR", vars) {
     s1 = 0;
     s2 = 1;
 }

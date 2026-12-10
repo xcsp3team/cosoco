@@ -106,11 +106,11 @@ bool Precedence::filter(Variable *x) {
 // Construction and initialisation
 //----------------------------------------------
 
-Precedence::Precedence(Problem &p, vec<Variable *> &vars, vec<int> &vs, bool c) : GlobalConstraint(p, "Precedence", vars) {
+Precedence::Precedence(vec<Variable *> &vars, vec<int> &vs, bool c) : GlobalConstraint("Precedence", vars) {
     vs.copyTo(values);
-    // control((!covered || list.length > values.length) && values.length > 1);
-    r       = scope.size();
-    k       = values.size();
+    r = scope.size();
+    k = values.size();
+
     covered = c;
     firsts.growTo(k, 0);
 }

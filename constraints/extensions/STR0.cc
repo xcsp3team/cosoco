@@ -116,13 +116,10 @@ void STR0::notifyDeleteDecision(Variable *x, int v, Solver &s, bool isFull) { se
 // Constructors and initialisation
 //----------------------------------------------
 
-STR0::STR0(Problem &p, vec<Variable *> &vars, size_t max_n_tuples) : Extension(p, vars, max_n_tuples, true) {
-    type = "Extension - STR0";
-}
+STR0::STR0(vec<Variable *> &vars, size_t max_n_tuples) : Extension(vars, max_n_tuples, true) { type = "Extension - STR0"; }
 
 
-STR0::STR0(Problem &p, vec<Variable *> &vars, Matrix<int> *tuplesFromOtherConstraint)
-    : Extension(p, vars, true, tuplesFromOtherConstraint) {
+STR0::STR0(vec<Variable *> &vars, Matrix<int> *tuplesFromOtherConstraint) : Extension(vars, true, tuplesFromOtherConstraint) {
     type = "Extension - STR0";
 }
 

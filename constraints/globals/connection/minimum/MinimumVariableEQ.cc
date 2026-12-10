@@ -96,8 +96,8 @@ bool MinimumVariableEQ::filter(Variable *dummy) {
 // Constructor and initialisation methods
 //----------------------------------------------
 
-MinimumVariableEQ::MinimumVariableEQ(Problem &p, vec<Variable *> &vars, Variable *v)
-    : GlobalConstraint(p, "Minimum Variable", Constraint::createScopeVec(&vars, v)) {
+MinimumVariableEQ::MinimumVariableEQ(vec<Variable *> &vars, Variable *v)
+    : GlobalConstraint("Minimum Variable", Constraint::createScopeVec(&vars, v)) {
     value = v;
     vars.copyTo(list);
     sentinels.growTo(value->domain.maxSize());

@@ -44,7 +44,7 @@ class DomainRange : public Domain {
     }
 
     int toVal(int idv) override {
-        assert(idv >= 0 && idv < idvs.maxSize());
+        assert(idv >= 0 && idv < maxSize());
         return min + idv;
     }
 

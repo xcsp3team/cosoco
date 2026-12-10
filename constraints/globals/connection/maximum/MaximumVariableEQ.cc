@@ -96,7 +96,7 @@ bool MaximumVariableEQ::filter(Variable *dummy) {
 // Constructor and initialisation methods
 //----------------------------------------------
 
-MaximumVariableEQ::MaximumVariableEQ(Problem &p, vec<Variable *> &vars, Variable *v) : MaximumVariable(p, vars, v) {
+MaximumVariableEQ::MaximumVariableEQ(vec<Variable *> &vars, Variable *v) : MaximumVariable(vars, v) {
     value = v;
     vars.copyTo(list);
     sentinels.growTo(value->domain.maxSize());

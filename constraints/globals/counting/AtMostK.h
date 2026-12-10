@@ -10,7 +10,7 @@ class AtMostK : public GlobalConstraint {
     int k;
     int value;
 
-    AtMostK(Problem &p, vec<Variable *> &vars, int k, int val);
+    AtMostK(vec<Variable *> &vars, int k, int val);
     // Filtering method, return false if a conflict occurs
     bool filter(Variable *x) override;
     bool isResponsibleForConflict(int posx) override;

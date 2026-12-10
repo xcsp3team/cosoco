@@ -39,7 +39,7 @@ long LEUnary::computeScore(vec<int> &solution) { return solution[0]; }
 //----------------------------------------------
 // Construction and initialisation
 //----------------------------------------------
-LEUnary::LEUnary(Problem &p, Variable *xx, int kk) : Constraint(p), k(kk) {
+LEUnary::LEUnary(Variable *xx, int kk) : k(kk) {
     addToScope(xx);
     type = "X <= k";
 }

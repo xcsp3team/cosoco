@@ -9,13 +9,10 @@
 
 namespace Cosoco {
 
-class Domain {
+class Domain : public LinkedSet {
     friend class Variable;
 
     friend class Solver;
-
-   protected:
-    LinkedSet idvs;   // the set of elements
 
    public:
     virtual ~Domain() = default;
@@ -24,25 +21,23 @@ class Domain {
     using reverse_iterator = LinkedSetIterator;
 
     // ---------- Constructors and initialisation
-    Domain(int sz) : idvs(sz, true) { }
-    void reinitialize() { idvs.fill(); }
-    void delayedConstruction(int nbVars) { }
+    explicit Domain(int sz) : LinkedSet(sz, true) { }
+    void reinitialize() { fill(); }
 
     // ---------- Virtual Method conversion id to value
     virtual int toIdv(int v)   = 0;
     virtual int toVal(int idv) = 0;
 
     // ---------- Methods related to deletion of values
-    void delIdv(int idv, int level) { idvs.del(idv, level); }
-    void delVal(int v, int level) { idvs.del(toIdv(v), level); }
-    void reduceTo(int idv, int level) { idvs.reduceTo(idv, level); }
+    void delIdv(int idv, int level) { del(idv, level); }
+    void delVal(int v, int level) { del(toIdv(v), level); }
 
     // ---------- Questions related to domain
     bool isIdentical(Domain &d) {
         if(maxSize() != d.maxSize())
             return false;
         for(int i = 0; i < maxSize(); i++)
-            if(d.containsValue(toVal(idvs[i])) == false)
+            if(d.containsValue(toVal((*this)[i])) == false)
                 return false;
         return true;
     }
@@ -53,62 +48,35 @@ class Domain {
 
 
     // ---------- Method related to values
-    int  valueAtPosition(int pos) { return toVal(idvs[pos]); }
     bool isUniqueValue(int v) { return size() == 1 && containsValue(v); }
 
     bool containsValue(int v) {
         int idv = toIdv(v);
-        return idv == -1 ? false : idvs.contains(idv);
+        return idv == -1 ? false : contains(idv);
     }
 
-    bool containsIdv(int idv) { return idvs.contains(idv); }
+    bool containsIdv(int idv) { return contains(idv); }
 
     int minimum() {
         assert(size() > 0);
-        return toVal(idvs.first());
+        return toVal(first());
     }
 
     int maximum() {
         assert(size() > 0);
-        return toVal(idvs.last());
+        return toVal(last());
     }
 
-    int firstId() { return idvs.first(); }
-    int lastId() { return idvs.last(); }
-
-    int lastRemoved() { return idvs.lastRemoved(); }
-    int prevRemoved(int id) { return idvs.prevRemoved(id); }
+    int firstId() { return first(); }
+    int lastId() { return last(); }
 
 
-    int nextIdv(int currentIdv) { return idvs.next(currentIdv); }
-    int prevIdv(int currentIdv) { return idvs.prev(currentIdv); }
-
-
-    // ---------- Methods related to size
-    bool isEmpty() { return idvs.isEmpty(); }
-    int  size() { return idvs.size(); }
-    int  maxSize() { return idvs.maxSize(); }
-
-
-    // ---------- Access method
-    int operator[](const int i) { return idvs[i]; }
-
-
-    // begin/end functions to use for each aka c++
-    iterator begin() { return idvs.begin(); }
-    iterator end() { return idvs.end(); }
-
-    reverse_iterator rbegin() { return idvs.rbegin(); }
-    reverse_iterator rend() { return idvs.rend(); }
-
-
-    void restore(int level) { idvs.restoreLimit(level); }
-    int  lastRemovedLevel() { return idvs.lastRemovedLevel(); }
+    void restore(int level) { restoreLimit(level); }
 
     // Display
     virtual void display() {
         printf("{");
-        for(int idv = idvs.first(); idv != -1; idv = idvs.next(idv)) printf("%d ", toVal(idv));
+        for(int idv = first(); idv != -1; idv = next(idv)) printf("%d ", toVal(idv));
     }
 
     virtual size_t hash() = 0;

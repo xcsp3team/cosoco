@@ -1,3 +1,4 @@
+#include "ObjectiveConstraint.h"
 #include "TupleIteratorWithoutOrder.h"
 #include "constraints/Constraint.h"
 #include "mtl/Map.h"
@@ -15,6 +16,7 @@
 namespace Cosoco {
 class AdapterAC3rm : public Constraint, public ObjectiveConstraint {
     unsigned long long maxSize;
+    vec<int>           current;
 
    public:
     Constraint *constraint;

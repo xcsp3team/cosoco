@@ -13,6 +13,7 @@ class BinaryExtensionSupport : public Extension {
     vec<int>      limitX, limitY;
     vec<int>      resx;   // residue for x
     vec<int>      resy;   // residue for y
+    vec<bool>     appears;   // reusable buffer for singleton filtering (avoids realloc on each filter call)
     uint64_t      lastConflict;
 
     bool filterOn(Variable *x, Variable *y, vec<vec<int>> &supportForXX, vec<vec<int>> &supportForYY, vec<int> &resXX,
@@ -20,8 +21,8 @@ class BinaryExtensionSupport : public Extension {
 
    public:
     // Constructors and initialisation
-    BinaryExtensionSupport(Problem &p, bool support, Variable *x, Variable *y);
-    BinaryExtensionSupport(Problem &p, bool support, Variable *x, Variable *y, BinaryExtensionSupport *hasSameTuples);
+    BinaryExtensionSupport(bool support, Variable *x, Variable *y);
+    BinaryExtensionSupport(bool support, Variable *x, Variable *y, BinaryExtensionSupport *hasSameTuples);
 
     // filtering
     bool filter(Variable *x) override;

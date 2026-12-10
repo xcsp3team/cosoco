@@ -12,7 +12,7 @@
 namespace Cosoco {
 class ReifLE : public Ternary {
    public:
-    ReifLE(Problem &p, Variable *xx, Variable *yy, Variable *zz);
+    ReifLE(Variable *xx, Variable *yy, Variable *zz);
     bool filter(Variable *x) override;
     bool isSatisfiedBy(vec<int> &tuple) override;
 };
@@ -20,7 +20,7 @@ class ReifLE : public Ternary {
 
 class ReifLT : public Ternary {
    public:
-    ReifLT(Problem &p, Variable *xx, Variable *yy, Variable *zz);
+    ReifLT(Variable *xx, Variable *yy, Variable *zz);
     bool filter(Variable *x) override;
     bool isSatisfiedBy(vec<int> &tuple) override;
 };
@@ -28,7 +28,7 @@ class ReifLT : public Ternary {
 class ReifEQ : public Ternary {
    public:
     int residue;
-    ReifEQ(Problem &p, Variable *xx, Variable *yy, Variable *zz);
+    ReifEQ(Variable *xx, Variable *yy, Variable *zz);
     bool filter(Variable *x) override;
     bool isSatisfiedBy(vec<int> &tuple) override;
 };
@@ -36,7 +36,7 @@ class ReifEQ : public Ternary {
 class ReifNE : public Ternary {
    public:
     int residue;
-    ReifNE(Problem &p, Variable *xx, Variable *yy, Variable *zz);
+    ReifNE(Variable *xx, Variable *yy, Variable *zz);
     bool filter(Variable *x) override;
     bool isSatisfiedBy(vec<int> &tuple) override;
 };
@@ -46,7 +46,7 @@ class ReifIfk : public Ternary {
     bool hasCommonValue();
 
    public:
-    ReifIfk(Problem &p, Variable *x, Variable *y, Variable *z, int k);
+    ReifIfk(Variable *x, Variable *y, Variable *z, int k);
 
     bool filter(Variable *dummy) override;
     bool isSatisfiedBy(vec<int> &tuple) override;
@@ -55,7 +55,7 @@ class ReifIfk : public Ternary {
 class XeqYeqK : public Binary {
    public:
     int k;
-    XeqYeqK(Problem &p, Variable *xx, Variable *yy, int k);
+    XeqYeqK(Variable *xx, Variable *yy, int k);
     bool filter(Variable *x) override;
     bool isSatisfiedBy(vec<int> &tuple) override;
 };
@@ -63,7 +63,7 @@ class XeqYeqK : public Binary {
 class XeqYneK : public Binary {
    public:
     int k;
-    XeqYneK(Problem &p, Variable *xx, Variable *yy, int k);
+    XeqYneK(Variable *xx, Variable *yy, int k);
     bool filter(Variable *x) override;
     bool isSatisfiedBy(vec<int> &tuple) override;
 };
@@ -75,7 +75,7 @@ class XeqYinSet : public Binary {
     bool     checkSentinelNotIn();
 
    public:
-    XeqYinSet(Problem &p, Variable *xx, Variable *yy, vec<int> &_values);
+    XeqYinSet(Variable *xx, Variable *yy, vec<int> &_values);
     bool filter(Variable *x) override;
     bool isSatisfiedBy(vec<int> &tuple) override;
 };
@@ -84,7 +84,7 @@ class XeqYinSet : public Binary {
 class XeqKleY : public Binary {
    public:
     int k;
-    XeqKleY(Problem &p, Variable *xx, Variable *yy, int k);
+    XeqKleY(Variable *xx, Variable *yy, int k);
     bool filter(Variable *x) override;
     bool isSatisfiedBy(vec<int> &tuple) override;
 };
@@ -92,7 +92,7 @@ class XeqKleY : public Binary {
 class XeqYleK : public Binary {
    public:
     int k;
-    XeqYleK(Problem &p, Variable *xx, Variable *yy, int k);
+    XeqYleK(Variable *xx, Variable *yy, int k);
     bool filter(Variable *x) override;
     bool isSatisfiedBy(vec<int> &tuple) override;
 };
@@ -104,7 +104,7 @@ class XeqAndY : public Constraint {
    public:
     Variable       *x;
     vec<Variable *> list;
-    XeqAndY(Problem &p, vec<Variable *> &vars);
+    XeqAndY(vec<Variable *> &vars);
     bool      filter(Variable *x) override;
     bool      isSatisfiedBy(vec<int> &tuple) override;
     Variable *findSentinel(Variable *other);
@@ -114,7 +114,7 @@ class XeqAndY : public Constraint {
 class XeqMinSubkYY : public Binary {
    public:
     int k;
-    XeqMinSubkYY(Problem &p, Variable *xx, Variable *yy, int kk);
+    XeqMinSubkYY(Variable *xx, Variable *yy, int kk);
     bool isCorrectlyDefined() override;
     bool filter(Variable *x) override;
     bool isSatisfiedBy(vec<int> &tuple) override;

@@ -9,8 +9,8 @@
 namespace Cosoco {
 class ElementMatrix : public GlobalConstraint {
    public:
-    ElementMatrix(Problem &p, vec<vec<Variable *> > &m, Variable *ri, Variable *ci);
-    ElementMatrix(Problem &p);
+    ElementMatrix(vec<vec<Variable *> > &m, Variable *ri, Variable *ci);
+    ElementMatrix();
 
    protected:
     vec<vec<Variable *> > matrix;

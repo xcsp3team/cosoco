@@ -35,63 +35,64 @@ typedef struct {
 
 class Solver : public AbstractSolver {
    public:
-    Problem &problem;        // The problem to solve
-    vec<int> lastSolution;   // The last solution found
-#ifdef COMPARESOLUTIONS
-    vec<vec<int> > allSolutions;
-#endif
-    // -- Main Stats ------------------------------------------------------------------------
-    uint64_t   decisions = 0, conflicts = 0, propagations = 0, wrongDecisions = 0, nodes = 0;
-    uint64_t   filterCalls = 0;
-    Profiling *profiling;
-    bool       doProfiling;
+    // -- Hot: propagation inner loop (propagate / pickInQueue / addToQueue / filterConstraint) --
+    SparseSetOfVariables queue;               // Propagation queue
+    SparseSet            queue4Nogoods;       // The queue for nogood propagation (postpone nogoods prop)
+    SparseSet            postponeFiltering;   // The filtering of these constraints is postponed after the fixed point
+    SparseSetMultiLevel  entailedConstraints;
+    vec<PickVariables>   pickVariables;                         // The set of picking variables history
+    Constraint          *currentFilteredConstraint = nullptr;   // The constraint that is filtered
+    int                  smallest_in_queue;                     // Smallest domain size in queue
+    unsigned long        timestamp = 0;                         // Current timestamp
 
-    // -- Minor Stats -----------------------------------------------------------------------
-    vec<uint64_t> statistics;                          // global statistics
-    vec<int>      localstatistics;                     // local statistics: cleared at each restart
-    int           displayStatsEveryConflicts = 1000;   // Display GlobalStats every conflicts
+    // -- Hot: counters updated on every decision / conflict / propagation ----------------------
+    uint64_t decisions = 0, conflicts = 0, propagations = 0, wrongDecisions = 0, nodes = 0;
+    uint64_t filterCalls = 0;
 
-
-    // -- Minor fields ----------------------------------------------------------------------
-    double    seed = 91648253;                  // A seed value
-    int       displaySolution;                  // verbosity level for solutions (0: none, see option 'model')
-    bool      checkSolution = true;             // Check solution or not
-    int       nbDeletedValuesByAVariable;       // count the number of deleted values by a filtering on one variable
-    Solution *optimizationSolution = nullptr;   // Used to display best bound during the search.
-    // -- Search ----------------------------------------------------------------------------
+    // -- Hot: decision / backtrack --------------------------------------------------------------
     vec<Variable *> trail;   // the trail of variables
     // Each level stores the SET variables of variables touched
     vec<int>             trail_lim;             // the limit for each level
     vec<int>             decisionVariablesId;   // The id of the decision variables
     SparseSetOfVariables unassignedVariables;   // The set of unassigned variables;
     SparseSetOfVariables decisionVariables;
-    SparseSetMultiLevel  entailedConstraints;
     bool                 stopSearch = false;   // Stop the search usefull, in // with the optimizer
-    bool                 warmStart;
     long                 currentNbValues;
-    // -- Heuristics ------------------------------------------------------------------------
+
+    // -- Heuristics ----------------------------------------------------------------------------
     HeuristicVar *heuristicVar;        // The heuristic to choose variables
     HeuristicVal *heuristicVal;        // The heuristic to choose values
     Restart      *restart = nullptr;   // The restart strategy
-    // -- Propagations ----------------------------------------------------------------------
-    SparseSetOfVariables queue;                       // Propagation queue
-    SparseSet            queue4Nogoods;               // The queue for nogood propagation (postpone nogoods prop)
-    int                  smallest_in_queue;           // Smallest domain size in queue
-    Constraint          *currentFilteredConstraint;   // The constraint that is filtered
-    vec<PickVariables>   pickVariables;               // The set of picking variables history
-    SparseSet            postponeFiltering;           // The filtering of these constraints is postponed after the fixed point
-    // -- Observers ----------------------------------------------------------------------
+
+    // -- Cold: problem, solutions, stats, options ----------------------------------------------
+    Problem &problem;        // The problem to solve
+    vec<int> lastSolution;   // The last solution found
+#ifdef COMPARESOLUTIONS
+    vec<vec<int> > allSolutions;
+#endif
+    vec<uint64_t> statistics;                          // global statistics
+    vec<int>      localstatistics;                     // local statistics: cleared at each restart
+    vec<int>      uselessVariables;                    // Variables that are useless for the search
+    int           displayStatsEveryConflicts = 1000;   // Display GlobalStats every conflicts
+    Profiling    *profiling;
+    bool          doProfiling;
+    double        seed = 91648253;                  // A seed value
+    int           displaySolution;                  // verbosity level for solutions (0: none, see option 'model')
+    bool          checkSolution = true;             // Check solution or not
+    int           nbDeletedValuesByAVariable;       // count the number of deleted values by a filtering on one variable
+    Solution     *optimizationSolution = nullptr;   // Used to display best bound during the search.
+    bool          warmStart;
+
+    // -- Observers -----------------------------------------------------------------------------
     vec<ObserverConflict *>        observersConflict;          // Classes listen for conflict
     vec<ObserverNewDecision *>     observersNewDecision;       // Classes listen for decisions
     vec<ObserverDeleteDecision *>  observersDeleteDecision;    // Classes listen for decisions
     vec<ObserverDomainReduction *> observersDomainReduction;   // Classes listen for domain reduction
-    unsigned long                  timestamp = 0;              // Current timestamp
 
-    //  -- Nogoods from Restarts  -----------------------------------------------------------
+    //  -- Nogoods from Restarts  ---------------------------------------------------------------
     NoGoodsEngine *noGoodsEngine;
-
-    bool nogoodsFromRestarts = false;
-    void addNoGoodsFromRestarts();
+    bool           nogoodsFromRestarts = false;
+    void           addNoGoodsFromRestarts();
 
     // --------------------------------------------------------------------------------------
     // Construction and initialisation

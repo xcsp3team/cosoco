@@ -55,9 +55,8 @@ int CumulativeVariablesHWC::maxWidth(int posx) { return widthVariables[posx]->ma
 //----------------------------------------------
 
 
-CumulativeVariablesHWC::CumulativeVariablesHWC(Problem &p, vec<Variable *> &vars, vec<Variable *> &w, vec<Variable *> &h,
-                                               Variable *limit)
-    : Cumulative(p, vars, Constraint::createScopeVec(&vars, &w, &h, limit), wwidths, wheights, limit->domain.maxSize()) {
+CumulativeVariablesHWC::CumulativeVariablesHWC(vec<Variable *> &vars, vec<Variable *> &w, vec<Variable *> &h, Variable *limit)
+    : Cumulative(vars, Constraint::createScopeVec(&vars, &w, &h, limit), wwidths, wheights, limit->domain.maxSize()) {
     h.copyTo(heightVariables);
     w.copyTo(widthVariables);
     limitVariable = limit;

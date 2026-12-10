@@ -108,8 +108,8 @@ class CompactTable : public Extension, public ObserverDeleteDecision {
 
    public:
     // Constructors
-    CompactTable(Problem &p, vec<Variable *> &vars, size_t max_n_tuples);
-    CompactTable(Problem &p, vec<Variable *> &vars, Matrix<int> *tuplesFromOtherConstraint);
+    CompactTable(vec<Variable *> &vars, size_t max_n_tuples);
+    CompactTable(vec<Variable *> &vars, Matrix<int> *tuplesFromOtherConstraint);
     void delayedConstruction(int id) override;
     bool onFirstCall();
 

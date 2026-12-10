@@ -10,7 +10,7 @@ namespace Cosoco {
 
 class DistXYeqZ : public Ternary {
    public:
-    DistXYeqZ(Problem &p, Variable *xx, Variable *yy, Variable *zz);
+    DistXYeqZ(Variable *xx, Variable *yy, Variable *zz);
 
     // filtering
     bool filter(Variable *x) override;

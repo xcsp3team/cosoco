@@ -13,7 +13,7 @@ class Unary : public Constraint {
     bool      areSupports;
     vec<int>  values;
 
-    Unary(Problem &p, Variable *xx, const vec<int> &vals, bool areS);
+    Unary(Variable *xx, const vec<int> &vals, bool areS);
     bool filter(Variable *x) override;
     bool isSatisfiedBy(vec<int> &tuple) override;
 };
