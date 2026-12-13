@@ -1729,7 +1729,11 @@ void CosocoCallbacks::buildConstraintNoOverlap(string id, vector<vector<XVariabl
                                                bool zeroIgnored) {
     if(!zeroIgnored)
         throw runtime_error("K dim Nooverlap with zeroIgnored not yet supported");
-    assert(origins.size() == lengths.size() && origins[0].size() == 2);
+    if(origins[0].size() > 2) {
+        std::cout << "s UNSUPPORTED\n";
+        exit(1);
+    }
+
     if(true) {
         vars.clear();
         vec<int>        w, h;
